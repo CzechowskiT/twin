@@ -18,6 +18,7 @@ import {
   type MicrosoftCalendarStrip,
 } from "@/components/dashboard/dashboard-helpers";
 import { apiFetch } from "@/lib/api";
+import { readMatchFeedback } from "@/lib/match-feedback";
 import { clearToken, getToken } from "@/lib/auth";
 import {
   buildJobsQuery,
@@ -88,16 +89,7 @@ export function useDashboardData(t: Translator) {
 
   const loadMatchFeedback = useCallback(async (token: string) => {
     try {
-      const data = await apiFetch<{ items: { job_id: number; feedback_value: MatchFeedbackValue }[] }>(
-        "/api/v1/candidates/me/match-feedback",
-        {},
-        token,
-      );
-      const map: Record<number, MatchFeedbackValue> = {};
-      for (const row of data.items ?? []) {
-        map[row.job_id] = row.feedback_value;
-      }
-      setMatchFeedbackByJobId(map);
+      setMatchFeedbackByJobId(await readMatchFeedback(token));
     } catch {
       setMatchFeedbackByJobId({});
     }

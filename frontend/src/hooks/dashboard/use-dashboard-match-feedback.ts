@@ -3,7 +3,7 @@
 import { useCallback, useMemo } from "react";
 import toast from "react-hot-toast";
 import { dashboardFetchUserMessage } from "@/components/dashboard/dashboard-helpers";
-import { apiFetch } from "@/lib/api";
+import { saveMatchFeedback } from "@/lib/match-feedback";
 import { getToken } from "@/lib/auth";
 import type { TranslationKey } from "@/lib/i18n";
 import {
@@ -74,14 +74,7 @@ export function useDashboardMatchFeedback({
       if (!token) return;
       setMatchFeedbackBusyJobId(jobId);
       try {
-        await apiFetch(
-          "/api/v1/candidates/me/match-feedback",
-          {
-            method: "POST",
-            body: JSON.stringify({ job_id: jobId, feedback_value: value }),
-          },
-          token,
-        );
+        await saveMatchFeedback(token, jobId, value);
         setMatchFeedbackByJobId((prev) => ({ ...prev, [jobId]: value }));
         toast.success(t("dashboard.matchFeedbackSaved"));
         if (value === "not_relevant") {

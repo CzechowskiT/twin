@@ -1,7 +1,8 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useCallback, useEffect, useState } from "react";
+import { StudioDraftReview } from "@/components/candidate/studio-draft-review";
 import { useTranslation } from "@/components/language-provider";
 import { CandidateWorkspaceSubnav } from "@/components/candidate-workspace-subnav";
 import { Button, Card, Shell } from "@/components/ui";
@@ -26,16 +27,48 @@ type Aggregate = {
   alembic?: string;
 };
 
+type SourceJob = { id: number; title: string; company: string; location: string | null; url: string; description: string | null; requirements: string | null };
+
 export default function ApplicationStudioPage() {
+  return <Suspense fallback={null}><ApplicationStudioWorkspace /></Suspense>;
+}
+
+function ApplicationStudioWorkspace() {
   const { t } = useTranslation();
   const router = useRouter();
   const [agg, setAgg] = useState<Aggregate | null>(null);
   const [active, setActive] = useState<Workspace | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [desc, setDesc] = useState(
-    "Backend Engineer\nRequirements:\n- Python and FastAPI\n- PostgreSQL\n- Celery experience\n- Evidence-backed delivery",
-  );
+  const params = useSearchParams();
+  const jobRef = params.get("job");
+  const requestedWorkspace = Number(params.get("id"));
+  const [source, setSource] = useState<SourceJob | null>(null);
+  const [role, setRole] = useState("");
+  const [company, setCompany] = useState("");
+  const [desc, setDesc] = useState("");
+  const [sourceError, setSourceError] = useState(false);
+  useEffect(() => {
+    const token = getToken();
+    if (!jobRef || !token) return;
+    let cancelled = false;
+    async function readJob() {
+      try {
+        if (!/^[1-9]\d*$/.test(jobRef!)) throw new Error();
+        const job = await apiFetch<SourceJob>(`/api/v1/jobs/${jobRef}`, {}, token!);
+        if (cancelled) return;
+        setSource(job);
+        setSourceError(false);
+        setRole(job.title);
+        setCompany(job.company);
+        setDesc([job.description, job.requirements].filter(Boolean).join("\n\n"));
+      } catch {
+        if (!cancelled) setSourceError(true);
+      }
+    }
+    void readJob();
+    return () => { cancelled = true; };
+  }, [jobRef]);
 
   const load = useCallback(async () => {
     const token = getToken();
@@ -47,11 +80,14 @@ export default function ApplicationStudioPage() {
     try {
       const data = await apiFetch<Aggregate>("/api/v1/candidates/me/application-studio", {}, token);
       setAgg(data);
-      if (data.workspaces?.length) setActive(data.workspaces[0]);
+      setActive((previous) => {
+        const items = data.workspaces ?? [];
+        return items.find((item) => item.id === (requestedWorkspace || previous?.id)) ?? (jobRef ? null : items[0] ?? null);
+      });
     } catch (ex) {
       setErr(ex instanceof Error ? ex.message : t("applicationStudio.loadFailed"));
     }
-  }, [router, t]);
+  }, [router, t, jobRef, requestedWorkspace]);
 
   useEffect(() => {
     queueMicrotask(() => {
@@ -61,7 +97,8 @@ export default function ApplicationStudioPage() {
 
   async function createWorkspace() {
     const token = getToken();
-    if (!token) return;
+    if (!token || !role.trim() || (jobRef && source?.id !== Number(jobRef))) return;
+    setErr(null);
     setBusy(true);
     try {
       const res = await apiFetch<{ workspace: Workspace }>(
@@ -69,10 +106,12 @@ export default function ApplicationStudioPage() {
         {
           method: "POST",
           body: JSON.stringify({
-            title: "Synthetic Application Studio workspace",
+            title: role.trim(),
             opportunity: {
-              title: "Backend Engineer",
-              company: "SynthCo",
+              title: role.trim(),
+              company: company.trim(),
+              source_url: jobRef ? source?.url : null,
+              location: jobRef ? source?.location : null,
               description: desc,
             },
           }),
@@ -80,82 +119,8 @@ export default function ApplicationStudioPage() {
         token,
       );
       setActive(res.workspace);
-      await load();
-    } catch {
-      setErr(t("applicationStudio.actionFailed"));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function preparePackage(wsId: number) {
-    const token = getToken();
-    if (!token) return;
-    setBusy(true);
-    try {
-      const evidenceRes = await apiFetch<{ evidence: { id: number } }>(
-        "/api/v1/candidates/me/career-evidence/items",
-        {
-          method: "POST",
-          body: JSON.stringify({
-            evidence_type: "achievement",
-            title: "FastAPI delivery with PostgreSQL",
-            summary: "Built APIs with FastAPI and PostgreSQL — candidate-confirmed for studio",
-            claim_kind: "CANDIDATE_CONFIRMED",
-            skills: ["Python", "FastAPI", "PostgreSQL", "Celery"],
-          }),
-        },
-        token,
-      );
-      const eid = evidenceRes.evidence?.id;
-      const cv = await apiFetch<{ cv_draft: { id: number } }>(
-        `/api/v1/candidates/me/application-studio/workspaces/${wsId}/cv-draft`,
-        { method: "POST", body: JSON.stringify({ evidence_ids: eid ? [eid] : [] }) },
-        token,
-      );
-      const cover = await apiFetch<{ cover_letter: { id: number } }>(
-        `/api/v1/candidates/me/application-studio/workspaces/${wsId}/cover-letter`,
-        { method: "POST", body: JSON.stringify({ evidence_ids: eid ? [eid] : [] }) },
-        token,
-      );
-      await apiFetch(
-        `/api/v1/candidates/me/application-studio/workspaces/${wsId}/screening`,
-        {
-          method: "POST",
-          body: JSON.stringify({
-            question: "Describe a delivery challenge",
-            answer_text: "Led FastAPI migration — details from confirmed evidence only",
-          }),
-        },
-        token,
-      );
-      await apiFetch(
-        `/api/v1/candidates/me/application-studio/workspaces/${wsId}/approve`,
-        {
-          method: "POST",
-          body: JSON.stringify({ artifact_type: "cv", artifact_id: cv.cv_draft.id, approved: true }),
-        },
-        token,
-      );
-      await apiFetch(
-        `/api/v1/candidates/me/application-studio/workspaces/${wsId}/approve`,
-        {
-          method: "POST",
-          body: JSON.stringify({
-            artifact_type: "cover",
-            artifact_id: cover.cover_letter.id,
-            approved: true,
-          }),
-        },
-        token,
-      );
-      const detail = await apiFetch<{ workspace: Workspace }>(
-        `/api/v1/candidates/me/application-studio/workspaces/${wsId}`,
-        {},
-        token,
-      );
-      setActive(detail.workspace);
-      await load();
+      setAgg((prev) => ({ ...prev, workspaces: [res.workspace, ...(prev?.workspaces ?? [])] }));
+      router.replace(`/dashboard/application-studio?id=${res.workspace.id}`);
     } catch {
       setErr(t("applicationStudio.actionFailed"));
     } finally {
@@ -186,6 +151,15 @@ export default function ApplicationStudioPage() {
         <p className="mt-1 text-sm font-medium">
           {t("applicationStudio.noExternalSubmit")} · alembic={agg?.alembic || "—"}
         </p>
+        {sourceError && jobRef && <p role="alert" className="text-sm text-red-700">{t("jobBoard.loadError")}</p>}
+        <div className="mt-3 grid gap-2 sm:grid-cols-2">
+          <label className="text-sm">{t("candidateMatchesPage.role")}
+            <input className="twin-input w-full" value={role} maxLength={300} onChange={(e) => setRole(e.target.value)} />
+          </label>
+          <label className="text-sm">{t("candidateMatchesPage.company")}
+            <input className="twin-input w-full" value={company} maxLength={300} onChange={(e) => setCompany(e.target.value)} />
+          </label>
+        </div>
         <textarea
           className="mt-3 w-full rounded border border-[var(--twin-border)] bg-transparent p-2 text-sm"
           rows={4}
@@ -199,7 +173,7 @@ export default function ApplicationStudioPage() {
           </a>
         </p>
         <div className="mt-2 flex flex-wrap gap-2">
-          <Button type="button" disabled={busy} onClick={() => void createWorkspace()}>
+          <Button type="button" disabled={busy || !role.trim() || (!!jobRef && source?.id !== Number(jobRef))} onClick={() => void createWorkspace()}>
             {t("applicationStudio.create")}
           </Button>
           <Button
@@ -218,14 +192,6 @@ export default function ApplicationStudioPage() {
             }}
           >
             {t("handoff.startHandoff")}
-          </Button>
-          <Button
-            type="button"
-            className="border border-[var(--twin-border)] bg-transparent"
-            disabled={busy || !active}
-            onClick={() => active && void preparePackage(active.id)}
-          >
-            {t("applicationStudio.prepare")}
           </Button>
           <Button
             type="button"
@@ -274,6 +240,7 @@ export default function ApplicationStudioPage() {
                 <span className="twin-muted">{t("applicationStudio.readiness")}: </span>
                 {String(active.readiness?.ready_to_declare_submission ?? false)}
               </p>
+              <StudioDraftReview key={active.id} workspaceId={active.id} />
               <ul className="space-y-1">
                 {(active.checklist || []).map((c) => (
                   <li key={c.id} className="twin-muted text-xs">

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { CandidateActivationPilot } from "@/components/admin/candidate-activation-pilot";
 import { useCallback, useEffect, useState } from "react";
 
 const STORAGE_KEY = "twin_ops_admin_token";
@@ -56,6 +57,7 @@ export default function AdminMetricsPage() {
   const [retention, setRetention] = useState<RetentionPayload | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [pilotRefresh, setPilotRefresh] = useState(0);
 
   useEffect(() => {
     try {
@@ -89,6 +91,7 @@ export default function AdminMetricsPage() {
       ]);
       if (!metricsRes.ok) throw new Error(await metricsRes.text());
       setData((await metricsRes.json()) as AdminMetrics);
+      setPilotRefresh((n) => n + 1);
       if (funnelRes.ok) setFunnel((await funnelRes.json()) as FunnelSnapshot);
       else setFunnel(null);
       if (retentionRes.ok) setRetention((await retentionRes.json()) as RetentionPayload);
@@ -130,7 +133,7 @@ export default function AdminMetricsPage() {
           type="password"
           placeholder="OPS / BETA admin token"
           value={token}
-          onChange={(e) => setToken(e.target.value)}
+          onChange={(e) => { setToken(e.target.value); setData(null); }}
         />
         <button type="button" className="twin-btn-solid" disabled={loading} onClick={() => void load()}>
           {loading ? "Loading…" : "Refresh"}
@@ -158,6 +161,8 @@ export default function AdminMetricsPage() {
               value={data.funnel_instrumentation_enabled === false ? "OFF" : "ON"}
             />
           </div>
+
+          <CandidateActivationPilot token={token.trim()} key={pilotRefresh} />
 
           {conv ? (
             <section className="mt-8">

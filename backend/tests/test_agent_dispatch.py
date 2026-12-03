@@ -2152,3 +2152,46 @@ def test_polling_delay_rechecks_github_before_success(dispatch_client, monkeypat
     assert response.json()["status"] == "succeeded"
     assert response.json()["verified_artifacts"]["ci_passed"] is True
     assert calls == {"cursor": 2, "github": 2}
+
+
+def test_mcp_stored_status_and_conversational_job_search_do_not_dispatch(dispatch_client, monkeypatch):
+    from datetime import timedelta
+    from app.database.models import AgentDispatchRun, Job
+
+    client, db = dispatch_client
+    def forbidden(*args, **kwargs):
+        pytest.fail("A read-only lookup called an external agent")
+    monkeypatch.setattr("app.services.agent_dispatch.mcp_protocol.create_dispatch_run", forbidden)
+    monkeypatch.setattr("app.services.agent_dispatch.mcp_protocol.reconcile_run", forbidden)
+    now = datetime.utcnow()
+    db.add(AgentDispatchRun(id="pilot-stored", status="completed", repository_url="https://github.com/CzechowskiT/twin",
+                            base_branch="test", prompt_hash="test", prompt_envelope_version="v1"))
+    for number, (city, board, url, remote, age, valid) in enumerate((
+        ("Warszawa", "pracuj.pl", "https://www.pracuj.pl/praca/test?tracking=private", 100, 0, True),
+        ("Kraków", "pracuj.pl", "https://pracuj.pl/praca/other", 0, 0, True),
+        ("Warszawa", "pracuj.pl", "https://pracuj.pl/praca/old", 100, 500, True),
+        ("Warszawa", "internal", "https://pracuj.pl/praca/internal", 100, 0, True),
+        ("Warszawa", "pracuj.pl", "https://example.invalid/internal", 100, 0, True),
+        ("Warszawa", "justjoin.it", "https://justjoin.it/job-offer/unverified", 100, 0, False),
+    )):
+        db.add(Job(job_board=board, external_id=str(number), title="Sales Director", company="Fixture", location=city,
+                   remote_percentage=remote, url=url, is_validated=valid, scraped_at=now-timedelta(days=age)))
+    db.commit()
+
+    def call(name, args):
+        result = client.post("/api/internal/agent-dispatch/mcp", headers=_auth(), json={
+            "jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": name, "arguments": args}})
+        assert result.status_code == 200
+        return json.loads(result.json()["result"]["content"][0]["text"])
+
+    runs = call("list_twin_agent_runs", {"limit": 1})
+    assert runs["count"] == 1
+    run_id = runs["runs"][0]["id"]
+    assert call("get_twin_agent_status", {"run_id": run_id, "refresh": False})["status"] == "completed"
+    assert len(call("search_twin_job_listings", {"role": "director sales"})["items"]) == 2
+    filtered = call("search_twin_job_listings", {"role": "sales", "location": "Warszawa", "remote_only": True})["items"]
+    assert len(filtered) == 1 and filtered[0]["url"] == "https://www.pracuj.pl/praca/test"
+    assert set(filtered[0]) == {"title", "company", "location", "source", "url", "last_seen_at"}
+    assert call("search_twin_job_listings", {"role": "sales", "location": "Gdańsk"})["items"] == []
+    assert call("search_twin_job_listings", {"role": "sales", "limit": 100})["error"] == "invalid_search_filters"
+    assert db.query(AgentDispatchRun).count() == 1
