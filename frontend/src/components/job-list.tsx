@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { RemotePercentageLabel } from "@/components/job/RemotePercentageLabel";
 import { SeniorityBadge } from "@/components/job/SeniorityBadge";
 import { TechStackIcons } from "@/components/job/TechStackIcons";
@@ -22,6 +23,8 @@ export type JobRow = {
   score?: number | null;
   quality_label?: MatchQualityLabel | string | null;
   match_reason?: string | null;
+  matched_listing_skills?: string[];
+  unconfirmed_listing_skills?: string[];
   salary_min?: number | null;
   salary_max?: number | null;
   tech_stack?: string[];
@@ -54,6 +57,7 @@ export function JobList({
   matchFeedbackByJobId,
   onMatchFeedback,
   matchFeedbackBusyJobId,
+  showDraftLink = false,
 }: {
   items: JobRow[];
   showScore?: boolean;
@@ -76,6 +80,7 @@ export function JobList({
   matchFeedbackByJobId?: Record<number, MatchFeedbackValue>;
   onMatchFeedback?: (jobId: number, value: MatchFeedbackValue) => void;
   matchFeedbackBusyJobId?: number | null;
+  showDraftLink?: boolean;
 }) {
   const { t } = useTranslation();
 
@@ -166,6 +171,12 @@ export function JobList({
                   {item.match_reason.trim()}
                 </p>
               ) : null}
+              {showScore && !!item.matched_listing_skills?.length && (
+                <p className="twin-muted mt-1 text-xs">{t("candidateMatchesPage.listed")} · {item.matched_listing_skills.join(", ")}</p>
+              )}
+              {showScore && !!item.unconfirmed_listing_skills?.length && (
+                <p className="twin-muted mt-1 text-xs">{t("candidateMatchesPage.unconfirmed")} · {item.unconfirmed_listing_skills.join(", ")}</p>
+              )}
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <SeniorityBadge level={item.seniority_level} />
                 <RemotePercentageLabel pct={item.remote_percentage} />
@@ -191,7 +202,8 @@ export function JobList({
                     <button
                       key={value}
                       type="button"
-                      disabled={matchFeedbackBusyJobId === jobId}
+                      disabled={matchFeedbackBusyJobId != null}
+                      aria-pressed={active}
                       onClick={() => onMatchFeedback(jobId, value)}
                       className={`twin-touch-target rounded-full border px-2.5 py-1 text-xs font-medium ${
                         active
@@ -205,6 +217,15 @@ export function JobList({
                 })}
               </div>
             ) : null}
+            {showDraftLink && jobId > 0 && (
+              <Link
+                href={`/dashboard/application-studio?job=${jobId}`}
+                data-workspace-handoff-cta="opportunity_to_app_studio"
+                className="twin-link twin-touch-target inline-flex w-fit items-center text-sm underline"
+              >
+                {t("candidateMatchesPage.prepare")}
+              </Link>
+            )}
             {showActionRow && (
               <div className="twin-job-actions">
                 <div className="twin-job-actions__primary">

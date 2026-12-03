@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.database.models import ActivationMatchingJob, ProductFunnelEvent, User
+from app.services.candidate_activation_pilot import FIRST_MATCH, first_match_counts
 
 logger = logging.getLogger(__name__)
 
@@ -205,9 +206,9 @@ def build_activation_funnel_extension(
         "interview_scheduled",
     ]
 
-    def _count(event_name: str) -> int:
+    def _count(*event_names: str) -> int:
         q = db.query(func.count(func.distinct(ProductFunnelEvent.user_id))).filter(
-            ProductFunnelEvent.event_name == event_name,
+            ProductFunnelEvent.event_name.in_(event_names),
             ProductFunnelEvent.user_id.isnot(None),
             ProductFunnelEvent.occurred_at >= date_from,
             ProductFunnelEvent.occurred_at <= date_to,
@@ -223,7 +224,10 @@ def build_activation_funnel_extension(
 
     steps = {name: _count(name) for name in step_events}
     onboarded = steps.get("onboarding_completed", 0)
-    first_match = steps.get("first_match", 0) or steps.get("activation_first_match_created", 0)
+    first_match = _count(*FIRST_MATCH)
+    cohort_size, cohort_matched = first_match_counts(
+        db, since=date_from, until=min(date_to, now), persona=persona, excluded=exclude_ids, cohort=cohort,
+    )
     failed = steps.get("activation_matching_failed", 0)
     not_eligible = steps.get("activation_matching_not_eligible", 0)
     dispatched = steps.get("activation_matching_dispatched", 0)
@@ -247,7 +251,7 @@ def build_activation_funnel_extension(
         db.query(func.coalesce(func.sum(ActivationMatchingJob.retry_count), 0)).scalar() or 0
     )
 
-    without_first_match = max(0, onboarded - first_match)
+    without_first_match = cohort_size - cohort_matched
 
     # Freshness: latest funnel event in window
     fresh_q = db.query(func.max(ProductFunnelEvent.occurred_at)).filter(
@@ -275,8 +279,8 @@ def build_activation_funnel_extension(
     )
 
     alerts = evaluate_activation_alerts(
-        onboarded=onboarded,
-        first_match=first_match,
+        onboarded=cohort_size,
+        first_match=cohort_matched,
         failed=failed,
         dispatched=dispatched,
         stuck_users=stuck_users,
@@ -297,12 +301,12 @@ def build_activation_funnel_extension(
         "date_from": date_from.isoformat() + "Z",
         "date_to": date_to.isoformat() + "Z",
         "window_days": days,
-        "sample_size": onboarded,
+        "sample_size": cohort_size,
         "steps": steps,
         "conversion_rates": {
             "signup_to_onboarding": rate(steps["onboarding_completed"], steps["signup_completed"]),
             "onboarding_to_dispatched": rate(dispatched, onboarded),
-            "onboarding_to_first_match": rate(first_match, onboarded),
+            "onboarding_to_first_match": rate(cohort_matched, cohort_size),
             "eligible_to_first_match": rate(
                 first_match, steps.get("activation_matching_eligible", 0)
             ),

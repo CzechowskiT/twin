@@ -2,6 +2,11 @@
 
 from __future__ import annotations
 
+from datetime import datetime
+
+from sqlalchemy import func
+from sqlalchemy.dialects.postgresql import insert as pg_insert
+from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.orm import Session
 
 from app.database.models import Job, JobMatchFeedback
@@ -76,23 +81,24 @@ def upsert_feedback(
     value = feedback_value.strip().lower()
     if value not in FEEDBACK_VALUES:
         raise ValueError(f"Invalid feedback_value: {feedback_value}")
-    row = (
-        db.query(JobMatchFeedback)
-        .filter(
-            JobMatchFeedback.candidate_id == candidate_id,
-            JobMatchFeedback.job_id == job_id,
-        )
-        .first()
+    now = datetime.utcnow()
+    table = JobMatchFeedback.__table__
+    insert = sqlite_insert if db.get_bind().dialect.name == "sqlite" else pg_insert
+    stmt = insert(table).values(
+        candidate_id=candidate_id, job_id=job_id, feedback_value=value,
+        created_at=now, updated_at=now,
+        first_useful_at=now if value in ("relevant", "apply_intent") else None,
     )
-    if row:
-        row.feedback_value = value
-    else:
-        row = JobMatchFeedback(
-            candidate_id=candidate_id,
-            job_id=job_id,
-            feedback_value=value,
+    db.execute(
+        stmt.on_conflict_do_update(
+            index_elements=[table.c.candidate_id, table.c.job_id],
+            set_={
+                "feedback_value": stmt.excluded.feedback_value,
+                "updated_at": stmt.excluded.updated_at,
+                "first_useful_at": func.coalesce(table.c.first_useful_at, stmt.excluded.first_useful_at),
+            },
+            where=table.c.feedback_value != stmt.excluded.feedback_value,
         )
-        db.add(row)
+    )
     db.commit()
-    db.refresh(row)
-    return row
+    return db.query(JobMatchFeedback).populate_existing().filter_by(candidate_id=candidate_id, job_id=job_id).one()

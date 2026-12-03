@@ -1,8 +1,10 @@
 """Ops admin dashboards (data quality, product metrics). Bearer token required."""
 
+from datetime import datetime, timedelta, timezone
+
 from pydantic import BaseModel, Field
 
-from fastapi import APIRouter, Depends, Header, HTTPException, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -10,6 +12,7 @@ from app.config import Settings, get_settings
 from app.core.deps import get_db
 from app.database.models import PartnerApiKey, RecruiterCompanyToken
 from app.services.admin_metrics import build_admin_metrics
+from app.services.candidate_activation_pilot import useful_within_24h, waiting_for_first_match
 from app.services.market_coverage_status import build_market_coverage_status
 from app.services.matching_quality_metrics import build_matching_quality_metrics
 from app.services.admin_placement_queue import build_placement_dispute_queue
@@ -30,8 +33,7 @@ def _require_ops_admin(settings: Settings, authorization: str | None) -> None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail="Invalid admin token")
 
 
-# Keep in sync with alembic head (140_practice_session_is_synthetic). Epic 2.26 integrity.
-EXPECTED_ALEMBIC_HEAD = "141_practice_eval_provider_execution"
+EXPECTED_ALEMBIC_HEAD = "142_match_feedback_first_useful"
 
 
 def _read_alembic_current(db: Session) -> str | None:
@@ -121,14 +123,12 @@ def admin_funnel(
 ) -> dict:
     """Product funnel snapshot — north star + conversion + activation TTV (ops admin)."""
     _require_ops_admin(settings, authorization)
-    from datetime import datetime
-
     def _parse(ts: str | None) -> datetime | None:
         if not ts:
             return None
-        raw = ts.strip().replace("Z", "")
         try:
-            return datetime.fromisoformat(raw)
+            parsed = datetime.fromisoformat(ts.strip())
+            return parsed.astimezone(timezone.utc).replace(tzinfo=None) if parsed.tzinfo else parsed
         except ValueError:
             return None
 
@@ -142,6 +142,25 @@ def admin_funnel(
         cohort=cohort,
         environment=environment,
     )
+
+
+@router.get("/candidate-activation")
+def candidate_activation(
+    days: int = Query(30, ge=1, le=365),
+    offset: int = Query(0, ge=0),
+    limit: int = Query(50, ge=1, le=100),
+    db: Session = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+    authorization: str | None = Header(default=None, alias="Authorization"),
+) -> dict:
+    _require_ops_admin(settings, authorization)
+    now = datetime.utcnow()
+    return {
+        "as_of": now.isoformat() + "Z",
+        "window_days": days,
+        "waiting": waiting_for_first_match(db, as_of=now, offset=offset, limit=limit),
+        "feedback_24h": useful_within_24h(db, since=now - timedelta(days=days), as_of=now),
+    }
 
 
 @router.get("/retention")
