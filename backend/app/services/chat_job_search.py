@@ -40,7 +40,9 @@ def search_board_listings(db: Session, filters: JobSearchFilters) -> dict:
     if filters.location:
         query = query.filter(Job.location.icontains(filters.location, autoescape=True))
     if filters.remote_only:
-        query = query.filter(or_(Job.remote_percentage == 100, Job.work_mode == "remote"))
+        query = query.filter(
+            or_(Job.remote_percentage == 100, and_(Job.remote_percentage.is_(None), Job.work_mode == "remote"))
+        )
     rows = query.order_by(Job.scraped_at.desc(), Job.id.desc()).limit(filters.limit).all()
     items = []
     for job in rows:

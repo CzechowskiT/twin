@@ -2175,7 +2175,7 @@ def test_mcp_stored_status_and_conversational_job_search_do_not_dispatch(dispatc
         ("Warszawa", "justjoin.it", "https://justjoin.it/job-offer/unverified", 100, 0, False),
     )):
         db.add(Job(job_board=board, external_id=str(number), title="Sales Director", company="Fixture", location=city,
-                   remote_percentage=remote, url=url, is_validated=valid, scraped_at=now-timedelta(days=age)))
+                   remote_percentage=remote, work_mode="remote", url=url, is_validated=valid, scraped_at=now-timedelta(days=age)))
     db.commit()
 
     def call(name, args):
@@ -2189,6 +2189,7 @@ def test_mcp_stored_status_and_conversational_job_search_do_not_dispatch(dispatc
     run_id = runs["runs"][0]["id"]
     assert call("get_twin_agent_status", {"run_id": run_id, "refresh": False})["status"] == "completed"
     assert len(call("search_twin_job_listings", {"role": "director sales"})["items"]) == 2
+    assert len(call("search_twin_job_listings", {"role": "sales", "remote_only": True})["items"]) == 1
     filtered = call("search_twin_job_listings", {"role": "sales", "location": "Warszawa", "remote_only": True})["items"]
     assert len(filtered) == 1 and filtered[0]["url"] == "https://www.pracuj.pl/praca/test"
     assert set(filtered[0]) == {"title", "company", "location", "source", "url", "last_seen_at"}

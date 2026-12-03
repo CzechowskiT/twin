@@ -3,10 +3,10 @@
 import sqlalchemy as sa
 from alembic import op
 
-revision = "142_match_feedback_first_useful"
-down_revision = "141_practice_eval_provider_execution"
-branch_labels = None
-depends_on = None
+revision: str = "142_match_feedback_first_useful"
+down_revision: str = "141_practice_eval_provider_execution"
+branch_labels: tuple[str, ...] | None = None
+depends_on: tuple[str, ...] | None = None
 
 
 def upgrade() -> None:

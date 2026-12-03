@@ -5,14 +5,14 @@ import { useTranslation } from "@/components/language-provider";
 import { apiFetch } from "@/lib/api";
 import { getToken } from "@/lib/auth";
 
-type Draft = { id: number; approved: boolean };
+type Draft = { id: number; approved: boolean; contains_legacy_example?: boolean };
 type Cv = Draft & { body: { bullets?: { text: string }[] } };
 type Cover = Draft & { body_text: string };
 type Drafts = { cv: Cv | null; cover: Cover | null };
 type Export = { cv_drafts: Cv[]; cover_letters: Cover[] };
 
 function latest<T extends Draft>(items: T[]): T | null {
-  return items.reduce<T | null>((last, item) => !last || item.id > last.id ? item : last, null);
+  return items.filter((item) => !item.contains_legacy_example).reduce<T | null>((last, item) => !last || item.id > last.id ? item : last, null);
 }
 
 export function StudioDraftReview({ workspaceId }: { workspaceId: number }) {
@@ -25,13 +25,17 @@ export function StudioDraftReview({ workspaceId }: { workspaceId: number }) {
   const [revision, setRevision] = useState(0);
   const [evidenceText, setEvidenceText] = useState("");
   const [needsEvidence, setNeedsEvidence] = useState(false);
+  const [hasLegacyExample, setHasLegacyExample] = useState(false);
 
   useEffect(() => {
     const token = getToken();
     if (!token) return;
     let cancelled = false;
     apiFetch<Export>(`${path}/export`, {}, token).then((data) => {
-      if (!cancelled) setDrafts({ cv: latest(data.cv_drafts), cover: latest(data.cover_letters) });
+      if (!cancelled) {
+        setDrafts({ cv: latest(data.cv_drafts), cover: latest(data.cover_letters) });
+        setHasLegacyExample([...data.cv_drafts, ...data.cover_letters].some((item) => item.contains_legacy_example));
+      }
     }).catch(() => { if (!cancelled) setError(t("applicationStudio.loadFailed")); });
     return () => { cancelled = true; };
   }, [path, revision, t]);
@@ -93,6 +97,9 @@ export function StudioDraftReview({ workspaceId }: { workspaceId: number }) {
   }
 
   return <section className="space-y-2">
+    {hasLegacyExample && (!drafts?.cv || !drafts?.cover) && <p className="text-sm">{pl
+      ? "Wcześniejszy szkic zawierał przykład demonstracyjny. Przygotuj nowy na podstawie własnego doświadczenia."
+      : "An earlier draft contained a demo example. Prepare a new draft using your own experience."}</p>}
     {error && <p role="alert" className="text-sm text-red-700">{error}{" "}
       {!drafts && <button className="underline" onClick={() => { setError(""); setRevision((n) => n + 1); }}>{t("applicationStudio.refresh")}</button>}
     </p>}

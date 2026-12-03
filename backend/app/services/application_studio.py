@@ -14,6 +14,7 @@ import re
 from datetime import datetime, timezone
 from typing import Any
 
+from sqlalchemy import and_, func
 from sqlalchemy.orm import Session
 
 from app.database.models import (
@@ -149,12 +150,24 @@ def _decompose_requirements(opportunity: dict) -> list[dict]:
     return reqs
 
 
+def _old_studio_example():
+    # Earlier clients inserted this exact, sourceless demo text as candidate-confirmed.
+    e = CandidateCareerEvidence
+    return and_(
+        e.evidence_type == "achievement",
+        e.title == "FastAPI delivery with PostgreSQL",
+        func.coalesce(e.summary, "") == "Built APIs with FastAPI and PostgreSQL — candidate-confirmed for studio",
+        func.coalesce(e.source_ids_json, "[]") == "[]",
+    )
+
+
 def _fit_assessment(db: Session, *, candidate_id: int, requirements: list[dict]) -> dict:
     evidence = (
         db.query(CandidateCareerEvidence)
         .filter(
             CandidateCareerEvidence.candidate_id == candidate_id,
             CandidateCareerEvidence.deleted_at.is_(None),
+            ~_old_studio_example(),
         )
         .limit(40)
         .all()
@@ -409,24 +422,19 @@ def refresh_fit(db: Session, *, candidate_id: int, workspace_id: int) -> Candida
     return row
 
 
-def _confirmed_evidence_ids(db: Session, *, candidate_id: int, preferred: list[int] | None) -> list[int]:
-    """Prefer explicit / fit-matched IDs; fall back to any confirmed evidence (lineage required)."""
-    if preferred:
-        return preferred
-    rows = (
-        db.query(CandidateCareerEvidence.id)
-        .filter(
-            CandidateCareerEvidence.candidate_id == candidate_id,
-            CandidateCareerEvidence.deleted_at.is_(None),
-            CandidateCareerEvidence.claim_kind.in_(
-                ["CANDIDATE_CONFIRMED", "FACT", "SOURCE_SUPPORTED"]
-            ),
-        )
-        .order_by(CandidateCareerEvidence.id.desc())
-        .limit(12)
-        .all()
-    )
-    return [r[0] for r in rows]
+def _draft_evidence(db: Session, candidate_id: int, selected: list[int] | None, matched: list[int]):
+    e = CandidateCareerEvidence
+    permitted = db.query(e).filter(
+        e.candidate_id == candidate_id, e.deleted_at.is_(None), ~_old_studio_example(),
+        e.claim_kind.in_(("CANDIDATE_CONFIRMED", "FACT", "SOURCE_SUPPORTED")),
+    ).order_by(e.id.desc())
+    if selected:
+        return permitted.filter(e.id.in_(selected)).all()
+    if matched:
+        relevant = permitted.filter(e.id.in_(matched)).all()
+        if relevant:
+            return relevant
+    return permitted.limit(12).all()
 
 
 def draft_tailored_cv(
@@ -437,20 +445,8 @@ def draft_tailored_cv(
     evidence_ids: list[int] | None = None,
 ) -> CandidateAppStudioCvDraft:
     row = _workspace(db, candidate_id=candidate_id, workspace_id=workspace_id)
-    preferred = evidence_ids or [m["evidence_id"] for m in _loads(row.fit_json, {}).get("matched") or []]
-    eids = _confirmed_evidence_ids(db, candidate_id=candidate_id, preferred=preferred or None)
-    evidence = (
-        db.query(CandidateCareerEvidence)
-        .filter(
-            CandidateCareerEvidence.candidate_id == candidate_id,
-            CandidateCareerEvidence.id.in_(eids or [-1]),
-            CandidateCareerEvidence.deleted_at.is_(None),
-            CandidateCareerEvidence.claim_kind.in_(
-                ["CANDIDATE_CONFIRMED", "FACT", "SOURCE_SUPPORTED"]
-            ),
-        )
-        .all()
-    )
+    matched = [m["evidence_id"] for m in _loads(row.fit_json, {}).get("matched") or []]
+    evidence = _draft_evidence(db, candidate_id, evidence_ids, matched)
     if not evidence:
         raise ValueError("cv_draft_requires_confirmed_evidence")
     bullets = []
@@ -484,7 +480,7 @@ def draft_tailored_cv(
     draft = CandidateAppStudioCvDraft(
         candidate_id=candidate_id,
         workspace_id=row.id,
-        draft_key=f"cv:{row.id}:{_hash(str(eids))[:10]}:{int(_utcnow().timestamp())}"[:160],
+        draft_key=f"cv:{row.id}:{_hash(str([e.id for e in evidence]))[:10]}:{int(_utcnow().timestamp())}"[:160],
         title=f"Tailored CV — {opp.get('title', 'role')}"[:300],
         body_json=_dumps(body),
         evidence_ids_json=_dumps([e.id for e in evidence]),
@@ -532,17 +528,8 @@ def draft_cover_letter(
     evidence_ids: list[int] | None = None,
 ) -> CandidateAppStudioCoverLetter:
     row = _workspace(db, candidate_id=candidate_id, workspace_id=workspace_id)
-    preferred = evidence_ids or [m["evidence_id"] for m in _loads(row.fit_json, {}).get("matched") or []]
-    eids = _confirmed_evidence_ids(db, candidate_id=candidate_id, preferred=preferred or None)
-    evidence = (
-        db.query(CandidateCareerEvidence)
-        .filter(
-            CandidateCareerEvidence.candidate_id == candidate_id,
-            CandidateCareerEvidence.id.in_(eids or [-1]),
-            CandidateCareerEvidence.deleted_at.is_(None),
-        )
-        .all()
-    )
+    matched = [m["evidence_id"] for m in _loads(row.fit_json, {}).get("matched") or []]
+    evidence = _draft_evidence(db, candidate_id, evidence_ids, matched)
     opp = _loads(row.opportunity_json, {})
     bits = "; ".join((e.title for e in evidence[:5])) or "UNKNOWN"
     text = (
@@ -871,17 +858,28 @@ def export_workspace(
         if a.confidentiality in {"CONFIDENTIAL", "NDA_RESTRICTED"} and not allow:
             continue
         safe_assets.append(_ser_asset(a))
+    example_ids = {
+        eid for (eid,) in db.query(CandidateCareerEvidence.id).filter(
+            CandidateCareerEvidence.candidate_id == candidate_id, _old_studio_example(),
+        )
+    }
+
+    def mark_example(draft):
+        if example_ids.intersection(draft["evidence_ids"]):
+            draft["contains_legacy_example"] = True
+        return draft
+
     return {
         "workspace": _ser_workspace(row),
         "cv_drafts": [
-            _ser_cv(c)
+            mark_example(_ser_cv(c))
             for c in db.query(CandidateAppStudioCvDraft)
             .filter_by(candidate_id=candidate_id, workspace_id=workspace_id)
             .filter(CandidateAppStudioCvDraft.deleted_at.is_(None))
             .all()
         ],
         "cover_letters": [
-            _ser_cover(c)
+            mark_example(_ser_cover(c))
             for c in db.query(CandidateAppStudioCoverLetter)
             .filter_by(candidate_id=candidate_id, workspace_id=workspace_id)
             .filter(CandidateAppStudioCoverLetter.deleted_at.is_(None))

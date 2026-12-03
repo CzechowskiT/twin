@@ -356,3 +356,35 @@ def test_no_forbidden_status_without_provenance(monkeypatch):
         get_settings.cache_clear()
         app.dependency_overrides.clear()
         db.close()
+
+
+def test_saved_demo_evidence_is_not_reused_for_a_real_candidate_draft(monkeypatch):
+    db, cand, _, client, app, settings = _setup(monkeypatch)
+    try:
+        evidence = _seed_evidence(db, cand.id)
+        workspace = studio.create_workspace(db, candidate_id=cand.id, title="Sales",
+                                            opportunity={"title": "Account Executive", "company": "Test"})
+        cv = studio.draft_tailored_cv(db, candidate_id=cand.id, workspace_id=workspace.id, evidence_ids=[evidence.id])
+        studio.draft_cover_letter(db, candidate_id=cand.id, workspace_id=workspace.id, evidence_ids=[evidence.id])
+        # Reconstruct the automatically confirmed example left by an earlier release.
+        evidence.title = "FastAPI delivery with PostgreSQL"
+        evidence.summary = "Built APIs with FastAPI and PostgreSQL — candidate-confirmed for studio"
+        cv.approved = True
+        db.commit()
+        base = f"/api/v1/candidates/me/application-studio/workspaces/{workspace.id}"
+        historical = client.get(base + "/export").json()
+        assert historical["cv_drafts"][0]["contains_legacy_example"] and historical["cv_drafts"][0]["approved"]
+        assert historical["cover_letters"][0]["contains_legacy_example"]
+        assert client.post(base + "/cv-draft", json={"evidence_ids": [evidence.id]}).status_code == 400
+        cover = client.post(base + "/cover-letter", json={"evidence_ids": [evidence.id]}).json()["cover_letter"]
+        assert cover["evidence_ids"] == [] and evidence.title not in cover["body_text"]
+        new = client.post("/api/v1/candidates/me/career-evidence/items", json={
+            "title": "Won a new customer", "summary": "Negotiated a contract renewal", "claim_kind": "CANDIDATE_CONFIRMED",
+        })
+        assert new.status_code == 201
+        draft = client.post(base + "/cv-draft", json={}).json()["cv_draft"]
+        assert draft["evidence_ids"] == [new.json()["evidence"]["id"]]
+    finally:
+        settings.cache_clear()
+        app.dependency_overrides.clear()
+        db.close()
