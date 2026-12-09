@@ -8,7 +8,7 @@ const ExecutiveProductProofBoard = dynamic(
   { ssr: false },
 );
 
-/** Public investor product proof — honest board demo pack (no gated workspace shell). */
+/** The investor layout controls access to this historical product demonstration. */
 export default function InvestorProductProofPage() {
   return <ExecutiveProductProofBoard workspace={false} />;
 }

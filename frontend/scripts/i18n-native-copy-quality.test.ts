@@ -344,7 +344,8 @@ test("PL talent radar, ATS import, and demo domains avoid English loanwords", ()
   for (const pattern of TALENT_RADAR_ATS_DEMO_PL_LOANWORDS) {
     assert.doesNotMatch(blob, pattern, `PL loanword ${pattern} in talent radar/ATS/demo domains`);
   }
-  assert.match(dictionaries.pl.recruiterTalentRadar.title, /radar talentów/i);
+  assert.equal(dictionaries.pl.recruiterTalentRadar.title, dictionaries.pl.workspaceModules.recruiterTalentRadarTitle);
+  assert.match(dictionaries.pl.recruiterTalentRadar.title, /kandydaci do ponownego kontaktu/i);
   assert.match(dictionaries.pl.atsImportReadiness.title, /gotowość importu ats/i);
   assert.match(dictionaries.pl.founderLedDemo.journeyTalentRadarTitle, /radar talentów/i);
 });

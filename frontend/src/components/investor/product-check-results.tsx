@@ -6,7 +6,18 @@ import { Card, Shell } from "@/components/ui";
 import { apiFetch } from "@/lib/api";
 
 import { INVESTOR_CHECKS_PATH } from "@/lib/workspace-module-readiness";
+import { workspaceSystemCopy } from "@/lib/workspace-system-copy";
 type Check = { module_id: string; status: string; smoke_at: string | null };
+
+function checkStatusKey(result: Check) {
+  if (result.status === "PASS" && result.smoke_at) return "hiringDesk.checked";
+  if (result.status === "FAIL") return "hiringDesk.checkFailed";
+  if (result.status === "DEMO_ONLY") return "hiringDesk.checkDemo";
+  if (result.status === "HELD_POLICY") return "hiringDesk.checkHeld";
+  if (result.status === "PARTIAL" && result.smoke_at) return "hiringDesk.checkPartial";
+  return "hiringDesk.unconfirmed";
+}
+
 export function ProductCheckResults() {
   const { t, locale } = useTranslation();
   const [results, setResults] = useState<Check[] | null>(null);
@@ -50,12 +61,10 @@ export function ProductCheckResults() {
             {results.map((r) => (
               <div key={r.module_id}>
                 <p className="font-medium">
-                  {r.module_id.replaceAll("_", " ")}
+                  {workspaceSystemCopy(locale, r.module_id.replaceAll("_", " "))}
                 </p>
                 <small>
-                  {r.status === "PASS" && r.smoke_at
-                    ? t("hiringDesk.checked")
-                    : t("hiringDesk.unconfirmed")}
+                  {t(checkStatusKey(r))}
                   {r.smoke_at &&
                     ` · ${new Date(r.smoke_at).toLocaleDateString(locale)}`}
                 </small>

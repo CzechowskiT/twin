@@ -140,7 +140,7 @@ export function RecruiterOperationalWorkQueueWorkspace() {
               </div>
               <div data-testid="recruiter-operational-work-queue-intake-count">
                 <dt className="text-xs uppercase text-[var(--twin-muted)]">{t("requestIntake.countLabel")}</dt>
-                <dd className="text-lg font-semibold">{intakeCount ?? "—"}</dd>
+                <dd className="text-lg font-semibold">{intakeCount ?? t("home.liveCounterUnavailable")}</dd>
               </div>
             </dl>
           </>,

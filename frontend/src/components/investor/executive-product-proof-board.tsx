@@ -26,7 +26,7 @@ function sectionCard(marker: string, title: string, children: ReactNode, classNa
   return (
     <Card
       variant="soft"
-      className={`border-[var(--twin-border)]/80 p-5 sm:p-6 ${className}`}
+      className={`min-w-0 border-[var(--twin-border)]/80 p-5 sm:p-6 ${className}`}
       data-testid={marker}
     >
       <h2 className="text-sm font-semibold uppercase tracking-wide text-[var(--twin-muted-strong)]">{title}</h2>
@@ -60,7 +60,7 @@ export function ExecutiveProductProofBoard({ workspace = false }: { workspace?: 
     <Shell wide>
       <div
         data-executive-product-proof-page={EXECUTIVE_PRODUCT_PROOF_PAGE_MARKER}
-        className="mx-auto min-w-0 max-w-6xl space-y-6 overflow-x-hidden px-4 sm:px-6"
+        className="mx-auto w-full min-w-0 max-w-6xl space-y-6 px-4 sm:px-6"
       >
         <header className="flex flex-wrap items-start justify-between gap-3 min-w-0" data-testid={EXECUTIVE_PRODUCT_PROOF_MARKERS.header}>
           <div className="min-w-0 space-y-3">
@@ -85,7 +85,7 @@ export function ExecutiveProductProofBoard({ workspace = false }: { workspace?: 
           </Card>
         ) : null}
 
-        <div className="grid gap-5 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
           {sectionCard(
             EXECUTIVE_PRODUCT_PROOF_MARKERS.sorStack,
             t("executiveProductProof.sorStackTitle"),
@@ -95,13 +95,13 @@ export function ExecutiveProductProofBoard({ workspace = false }: { workspace?: 
                 {sorStack.map((layer) => (
                   <li key={layer.id} className="rounded-lg border border-[var(--twin-border)]/60 p-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-medium">{layer.layer}</span>
+                      <span className="font-medium">{workspaceSystemCopy(locale, layer.layer)}</span>
                       <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase ${maturityTone(layer.status)}`}>
-                        {layer.status.replace("_", " ")}
+                        {workspaceSystemCopy(locale, layer.status.replace("_", " "))}
                       </span>
                     </div>
-                    <p className="twin-muted mt-1 text-xs">{layer.modules}</p>
-                    <p className="mt-1 text-xs text-amber-200/90">{layer.boundary}</p>
+                    <p className="twin-muted mt-1 text-xs">{workspaceSystemCopy(locale, layer.modules)}</p>
+                    <p className="mt-1 text-xs text-amber-200/90">{workspaceSystemCopy(locale, layer.boundary)}</p>
                   </li>
                 ))}
               </ul>
@@ -129,7 +129,7 @@ export function ExecutiveProductProofBoard({ workspace = false }: { workspace?: 
                         <td className="py-2 pr-3 font-medium">{workspaceSystemCopy(locale, row.module)}</td>
                         <td className="py-2 pr-3">
                           <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase ${maturityTone(row.maturity)}`}>
-                            {row.maturity.replace("_", " ")}
+                            {workspaceSystemCopy(locale, row.maturity.replace("_", " "))}
                           </span>
                         </td>
                         <td className="twin-muted py-2">{workspaceSystemCopy(locale, row.evidence)}</td>
@@ -150,9 +150,9 @@ export function ExecutiveProductProofBoard({ workspace = false }: { workspace?: 
               <ul className="space-y-2">
                 {delivery.map((entry) => (
                   <li key={entry.id} className="flex flex-wrap items-baseline gap-x-2 text-xs">
-                    <span className="font-mono font-semibold text-[var(--twin-accent)]">{entry.pr}</span>
-                    <span className="font-medium">{entry.title}</span>
-                    <span className="twin-muted">· {entry.lane} · {entry.shipped_at}</span>
+                    {entry.pr && <span className="font-mono font-semibold text-[var(--twin-accent)]">{entry.pr}</span>}
+                    <span className="font-medium">{workspaceSystemCopy(locale, entry.title)}</span>
+                    <span className="twin-muted">· {workspaceSystemCopy(locale, entry.lane)} · <time dateTime={entry.shipped_at}>{entry.shipped_at}</time></span>
                   </li>
                 ))}
               </ul>
@@ -232,9 +232,9 @@ export function ExecutiveProductProofBoard({ workspace = false }: { workspace?: 
                 {risks.map((risk) => (
                   <li key={risk.id} className={`rounded-lg border px-3 py-2 ${severityTone(risk.severity)}`}>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-medium">{risk.title}</span>
+                      <span className="font-medium">{workspaceSystemCopy(locale, risk.title)}</span>
                       <span className="rounded-full border border-[var(--twin-border)] px-2 py-0.5 text-[10px] uppercase">
-                        {risk.severity}
+                        {workspaceSystemCopy(locale, risk.severity)}
                       </span>
                     </div>
                     <p className="twin-muted mt-1 text-xs">{workspaceSystemCopy(locale, risk.mitigation)}</p>
@@ -253,10 +253,10 @@ export function ExecutiveProductProofBoard({ workspace = false }: { workspace?: 
               <ul className="space-y-2">
                 {milestones.map((ms) => (
                   <li key={ms.id} className="flex flex-wrap items-baseline gap-x-2 text-xs">
-                    <span className="font-medium">{ms.title}</span>
-                    <span className="twin-muted">· {ms.target}</span>
+                    <span className="font-medium">{workspaceSystemCopy(locale, ms.title)}</span>
+                    <span className="twin-muted">· {workspaceSystemCopy(locale, ms.target)}</span>
                     <span className="rounded-full border border-[var(--twin-border)] px-2 py-0.5 text-[10px] uppercase">
-                      {ms.status.replace("_", " ")}
+                      {workspaceSystemCopy(locale, ms.status.replace("_", " "))}
                     </span>
                   </li>
                 ))}

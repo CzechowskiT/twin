@@ -151,24 +151,24 @@ export const FAQ_MESSAGES_EN = {
 
 export const FAQ_MESSAGES_PL = {
   homeTeaserLead:
-    "{count} odpowiedzi: ogólne, kandydaci, rekruterzy, firmy, inwestorzy — pełne FAQ z zakładkami person.",
+    "Znajdziesz tu {count} odpowiedzi o korzystaniu z TWIN. Wybierz temat, który Cię interesuje.",
   homeCta: "Zobacz wszystkie {count} odpowiedzi",
-  homeCtaHint: "Zakładki person na stronie FAQ",
+  homeCtaHint: "Wszystkie pytania są pogrupowane według tematu i roli.",
   sectionGeneral: "Ogólne",
   sectionCandidates: "Kandydaci",
   sectionRecruiters: "Rekruterzy",
   sectionCompanies: "Firmy",
   sectionInvestors: "Inwestorzy",
 
-  general01Q: "Czym jest TWIN dziś?",
+  general01Q: "W czym pomaga TWIN?",
   general01A:
-    "Agent kariery, który porządkuje chaos kart: agregacja ofert z włączonych portali, ranking przy profilu, śledzenie aplikacji i wczesna automatyzacja fazowa (prepare-only na produkcji dziś — dopasowanie CV, asystent kariery, nocna auto-aplikacja tam, gdzie portal i zgoda na to pozwalają). Główny cel to krótki kalendarz momentów gotowych do akceptacji — nie więcej spamu w skrzynce.",
+    "TWIN zbiera oferty z wybranych portali, porównuje je z Twoim profilem i porządkuje zgłoszenia. Możesz przygotować materiały do aplikacji i zdecydować, dokąd je wyślesz.",
   general02Q: "Dla kogo jest TWIN?",
   general02A:
-    "Cztery ścieżki na jednej platformie z osobnymi powierzchniami: kandydaci, rekruterzy, firmy (programy B2B) i inwestorzy. Wybierz personę przy rejestracji — plany i rozliczenia zależą od roli.",
-  general03Q: "Czym to różni się od jednego portalu?",
+    "Z TWIN mogą korzystać kandydaci, rekruterzy, firmy i inwestorzy. Przy rejestracji wybierasz rolę, która określa dostępne funkcje.",
+  general03Q: "Czym TWIN różni się od portalu z ogłoszeniami?",
   general03A:
-    "Portale zostają źródłem ogłoszeń. TWIN to warstwa odkrywania, sygnałów dopasowania, dalszego kontaktu i (gdzie można) automatyzacji w jednym interfejsie. Tam, gdzie trzeba, nadal kończysz ścieżkę pracodawcy — nie udajemy, że od dnia pierwszego zastępujemy każdy przycisk ATS.",
+    "W TWIN możesz porównać oferty z różnych portali, zapisać wybrane i śledzić swoje zgłoszenia w jednym miejscu.",
   general04Q: "Co to jest „kalendarz akceptacji”?",
   general04A:
     "Po przerwie wracasz do krótkiej listy wartych działania — rozmów i profili do akceptacji lub odrzucenia jednym ruchem — a nie do tysięcy surowych CV ani losowego spamu rekrutacyjnego. Dopasowanie, zgoda, praca asynchroniczna, akceptacja zbiorcza i eksport lub synchronizacja kalendarza służą temu celowi.",
@@ -210,9 +210,9 @@ export const FAQ_MESSAGES_PL = {
   candidates11A:
     "Uzupełnij profil, wgraj CV, podłącz kalendarz jeśli chcesz rezerwacje, włącz tylko zaufane portale i przeczytaj zgodę auto-apply. Zacznij od zapisów i ręcznych aplikacji. Auto-apply jest wstrzymane na produkcji dziś — najpierw pakiety prepare-only; delegated submit wyłączony, dopóki produkt tego nie włączy.",
 
-  recruiters01Q: "Czym jest skrzynka akceptacji rekrutera?",
+  recruiters01Q: "Gdzie rekruter może rozpatrzyć zgłoszenia?",
   recruiters01A:
-    "Powierzchnia pilota dla identyfikatora firmy: krótka kolejka aplikacji do akceptacji na rozmowę lub odrzucenia bez traktowania maila jako systemu. Potrzebujesz tokenu z linku pilota TWIN — to nie publiczna skrzynka.",
+    "W panelu rekrutera otwórz skrzynkę zgłoszeń swojej firmy. Przy każdym zgłoszeniu możesz podjąć decyzję o kolejnym etapie. Dostęp wymaga uprawnień do danej firmy.",
   recruiters02Q: "Czym akceptacja zbiorcza różni się od skrzynki ATS?",
   recruiters02A:
     "Chodzi o wstępnie kwalifikowane wiersze: akceptuj lub odrzuć na jednym ekranie, żeby przejść do kroków pod kalendarz. Nie maksymalizujemy liczby aplikacji — bar dopasowania jest pierwszy.",
@@ -238,9 +238,9 @@ export const FAQ_MESSAGES_PL = {
   recruiters09A:
     "Pełne SSO enterprise, dwukierunkową synchronizację etapów ATS i dojrzałe zarządzanie wieloma najemcami. Piloci powinni liczyć na skrzynkę na token i webhooki ATS przed samoobsługowym rynkiem rekruterów.",
 
-  companies01Q: "Co firmy kupują w TWIN?",
+  companies01Q: "Co obejmuje oferta dla firm?",
   companies01A:
-    "Roczne programy B2B: zasięg sourcingu, miejsca rekruterów, opcjonalna weryfikacja przez webhook ATS i ekonomia od zweryfikowanych zatrudnień — nie płatność za surowe CV. Plany pod zakupy są oddzielone od subskrypcji kandydata.",
+    "Firma może prowadzić rekrutacje, publikować stanowiska i pracować na wspólnej bazie kandydatów. Zakres dostępu zespołu, integracji i zasady rozliczeń określa umowa.",
   companies02Q: "Jak zwykle wygląda procurement?",
   companies02A:
     "Kwestionariusz bezpieczeństwa, DPA, roczny order form i zdefiniowane slug(i) firmy. Przepływy danych (scraping, AI, kalendarz) w pakietach prawnych; finanse poufne poza publiczną stroną.",
@@ -260,9 +260,9 @@ export const FAQ_MESSAGES_PL = {
   companies07A:
     "Kalendarz Microsoft w skali, bogatsze SSO, HRIS poza webhookami ATS, automatyczna kwalifikowalność faktury od maszyny stanów placementu. Wdrażamy, gdy audyt jest jasny — nie gdy slajd mówi „kompletny system”.",
 
-  investors01Q: "Gdzie jest data room inwestora?",
+  investors01Q: "Gdzie znajdę materiały dla inwestorów?",
   investors01A:
-    "Workspace inwestora po logowaniu: publiczny pakiet trakcji (metryki, JSON MVP, OpenAPI, status, eksport kalkulatora) oraz placeholdery na cap table i audyt — dostęp poufny na żądanie.",
+    "W panelu inwestora znajdziesz wskaźniki i kalkulator scenariuszy. W sekcji dokumentów możesz sprawdzić listę materiałów. Dostęp do poufnych dokumentów wymaga osobnego uzgodnienia z zespołem TWIN.",
   investors02Q: "Czy jest NDA przed materiałami poufnymi?",
   investors02A:
     "Stub NDA w sesji przeglądarki odblokowuje podgląd placeholderów; pełny cap table, finanse i legal wymagają podpisanego dostępu przez kontakt. Rejestracja dokumentów działa; upload S3 zależy od env API.",
