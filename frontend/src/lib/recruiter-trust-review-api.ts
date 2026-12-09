@@ -1,6 +1,7 @@
 /** Recruiter trust review queue C2 API — list, detail, decisions. */
 
-import { recruiterCompanyQuery, recruiterJwtAuthHeaders } from "@/lib/recruiter-jwt";
+import { fetchWorkspaceRoute } from "@/lib/recruiter-inbox";
+import { recruiterCompanyQuery } from "@/lib/recruiter-jwt";
 
 export type TrustReviewQueueItemLive = {
   id: number;
@@ -40,8 +41,7 @@ export async function fetchRecruiterTrustReviewQueue(
   companySlug: string,
 ): Promise<TrustReviewQueuePayload | null> {
   const q = recruiterCompanyQuery(companySlug);
-  const res = await fetch(`/api/recruiter/trust-review-queue?${q}`, {
-    headers: recruiterJwtAuthHeaders(jwt),
+  const res = await fetchWorkspaceRoute(fetch, jwt, `/api/recruiter/trust-review-queue?${q}`, {
   });
   if (!res.ok) return null;
   return (await res.json()) as TrustReviewQueuePayload;
@@ -54,9 +54,9 @@ export async function postRecruiterTrustReviewDecision(
   body: { decision: string; note?: string },
 ): Promise<{ decision: TrustReviewDecision; status: string } | null> {
   const q = recruiterCompanyQuery(companySlug);
-  const res = await fetch(`/api/recruiter/trust-review-queue/${itemId}/decisions?${q}`, {
+  const res = await fetchWorkspaceRoute(fetch, jwt, `/api/recruiter/trust-review-queue/${itemId}/decisions?${q}`, {
     method: "POST",
-    headers: recruiterJwtAuthHeaders(jwt, { "Content-Type": "application/json" }),
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
   if (!res.ok) return null;
@@ -69,8 +69,7 @@ export async function fetchRecruiterTrustReviewDecisions(
   itemId: number,
 ): Promise<TrustReviewDecision[]> {
   const q = recruiterCompanyQuery(companySlug);
-  const res = await fetch(`/api/recruiter/trust-review-queue/${itemId}/decisions?${q}`, {
-    headers: recruiterJwtAuthHeaders(jwt),
+  const res = await fetchWorkspaceRoute(fetch, jwt, `/api/recruiter/trust-review-queue/${itemId}/decisions?${q}`, {
   });
   if (!res.ok) return [];
   const data = (await res.json()) as { decisions: TrustReviewDecision[] };

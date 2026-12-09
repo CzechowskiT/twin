@@ -118,7 +118,6 @@ export function talentRadarDigestQueryParams(
 ): URLSearchParams {
   return new URLSearchParams({
     company_slug: companySlug.trim(),
-    token: token.trim(),
     period,
   });
 }

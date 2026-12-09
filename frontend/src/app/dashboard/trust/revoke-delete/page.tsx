@@ -1,5 +1,5 @@
-import { CandidateRevokeDeleteWorkspace } from "@/components/candidate/candidate-revoke-delete-workspace";
+import { CandidateAccountDeleteLivePanel } from "@/components/candidate/candidate-account-delete-live-panel";
 
 export default function CandidateRevokeDeletePage() {
-  return <CandidateRevokeDeleteWorkspace />;
+  return <CandidateAccountDeleteLivePanel />;
 }

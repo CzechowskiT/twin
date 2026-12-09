@@ -61,7 +61,7 @@ async function proxy(req: NextRequest, pathSegments: string[]): Promise<NextResp
 
   let upstream: Response;
   try {
-    upstream = await fetch(target.toString(), {
+    const init: RequestInit = {
       method: req.method,
       headers,
       body: body && body.byteLength > 0 ? body : undefined,
@@ -71,7 +71,20 @@ async function proxy(req: NextRequest, pathSegments: string[]): Promise<NextResp
       signal: AbortSignal.timeout(
         longRunning ? 180_000 : authRoute ? 12_000 : 45_000,
       ),
-    });
+    };
+    upstream = await fetch(target, init);
+    // Resolve FastAPI's trailing-slash redirect here. Sending the upstream host to the
+    // browser can block the request and discard the caller's authorization header.
+    const location = upstream.headers.get("location");
+    if (location && (upstream.status === 307 || upstream.status === 308)) {
+      const redirected = new URL(location, target);
+      const alternate = new URL(target);
+      alternate.pathname = target.pathname.endsWith("/") ? target.pathname.slice(0, -1) : target.pathname + "/";
+      if (redirected.href === alternate.href) {
+        await upstream.body?.cancel();
+        upstream = await fetch(alternate, init);
+      }
+    }
   } catch (err) {
     const msg = err instanceof Error ? err.message : "fetch failed";
     return NextResponse.json(
@@ -82,7 +95,8 @@ async function proxy(req: NextRequest, pathSegments: string[]): Promise<NextResp
     );
   }
 
-  const payload = await upstream.arrayBuffer();
+  const noBody = req.method === "HEAD" || [204, 205, 304].includes(upstream.status);
+  const payload = noBody ? null : await upstream.arrayBuffer();
   const res = new NextResponse(payload, {
     status: upstream.status,
     statusText: upstream.statusText,

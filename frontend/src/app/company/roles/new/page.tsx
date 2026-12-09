@@ -1,5 +1,7 @@
 "use client";
 
+import { fetchWorkspaceRoute } from "@/lib/recruiter-inbox";
+
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
@@ -13,7 +15,7 @@ import { Card, Shell } from "@/components/ui";
 import { COMPANY_ROLES_ROUTE } from "@/lib/company-jobs-roles";
 import {
   mergeCompanyOptions,
-  readRecruiterInboxSession,
+  readWorkspaceAccess,
   recruiterInboxQuery,
   resolveCompanySlugFromRaw,
   writeRecruiterInboxSession,
@@ -22,14 +24,14 @@ import {
 export default function CompanyRoleNewPage() {
   const { t } = useTranslation();
   const router = useRouter();
-  const session = readRecruiterInboxSession();
+  const session = readWorkspaceAccess();
   const [token, setToken] = useState(session.token);
   const [companyRaw, setCompanyRaw] = useState(session.companySlug);
   const [readOnly, setReadOnly] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const companyOptions = useMemo(
-    () => mergeCompanyOptions(readRecruiterInboxSession().companySlug, companyRaw),
+    () => mergeCompanyOptions(readWorkspaceAccess().companySlug, companyRaw),
     [companyRaw],
   );
   const knownSlugs = useMemo(() => new Set(companyOptions.map((o) => o.slug)), [companyOptions]);
@@ -49,7 +51,7 @@ export default function CompanyRoleNewPage() {
     try {
       writeRecruiterInboxSession(tkn, slug);
       const q = recruiterInboxQuery(tkn, slug);
-      const res = await fetch(`/api/company/roles?${q}`, {
+      const res = await fetchWorkspaceRoute(fetch, tkn, `/api/company/roles?${q}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),

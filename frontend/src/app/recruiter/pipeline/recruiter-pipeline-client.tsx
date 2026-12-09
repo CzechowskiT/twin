@@ -1,5 +1,7 @@
 "use client";
 
+import { fetchWorkspaceRoute } from "@/lib/recruiter-inbox";
+
 import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
 
@@ -11,7 +13,7 @@ import type { TranslationKey } from "@/lib/i18n";
 import { Card, Shell } from "@/components/ui";
 import {
   mergeCompanyOptions,
-  readRecruiterInboxSession,
+  readWorkspaceAccess,
   recruiterInboxQuery,
   resolveCompanySlugFromRaw,
 } from "@/lib/recruiter-inbox";
@@ -38,7 +40,7 @@ export function RecruiterPipelineClient() {
   const [queueLoaded, setQueueLoaded] = useState(false);
 
   const companyOptions = useMemo(
-    () => mergeCompanyOptions(companyRaw, readRecruiterInboxSession().companySlug),
+    () => mergeCompanyOptions(companyRaw, readWorkspaceAccess().companySlug),
     [companyRaw],
   );
   const knownSlugs = useMemo(() => new Set(companyOptions.map((o) => o.slug)), [companyOptions]);
@@ -56,7 +58,7 @@ export function RecruiterPipelineClient() {
     try {
       const q = recruiterInboxQuery(tkn, slug);
       const statusParam = filter === "all" ? "" : `&status=${encodeURIComponent(filter)}`;
-      const res = await fetch(`/api/recruiter/pipeline?${q}${statusParam}`);
+      const res = await fetchWorkspaceRoute(fetch, tkn, `/api/recruiter/pipeline?${q}${statusParam}`);
       if (!res.ok) {
         setLoadError(t("recruiterPipeline.loadFailed"));
         setRows([]);

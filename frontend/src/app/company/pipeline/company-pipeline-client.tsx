@@ -1,5 +1,7 @@
 "use client";
 
+import { fetchWorkspaceRoute } from "@/lib/recruiter-inbox";
+
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -22,7 +24,7 @@ import {
   mergeCompanyOptions,
   parseRecruiterInviteSearchParams,
   readRecruiterInboxDemoEnv,
-  readRecruiterInboxSession,
+  readWorkspaceAccess,
   recruiterInboxQuery,
   resolveCompanySlugFromRaw,
   writeRecruiterInboxSession,
@@ -57,7 +59,7 @@ export default function CompanyPipelineClient() {
   const searchParams = useSearchParams();
   const invite = useMemo(() => parseRecruiterInviteSearchParams(searchParams), [searchParams]);
   const demoEnv = readRecruiterInboxDemoEnv();
-  const session = readRecruiterInboxSession();
+  const session = readWorkspaceAccess();
 
   const [token, setToken] = useState(invite.token || session.token || demoEnv.token);
   const [companyRaw, setCompanyRaw] = useState(
@@ -89,7 +91,7 @@ export default function CompanyPipelineClient() {
     setErrorKey(null);
     try {
       const q = recruiterInboxQuery(token.trim(), slug);
-      const res = await fetch(`/api/company/pipeline?${q}`, {
+      const res = await fetchWorkspaceRoute(fetch, token.trim(), `/api/company/pipeline?${q}`, {
         headers: { "X-Locale": getClientApiLocale() ?? "en" },
         cache: "no-store",
       });

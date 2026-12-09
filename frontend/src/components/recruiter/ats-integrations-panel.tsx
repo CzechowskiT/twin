@@ -101,6 +101,13 @@ export function AtsIntegrationsPanel() {
     }
   };
 
+  const connectionLabels: Record<string, string> = {
+    not_started: t("atsIntegrations.notStarted"),
+    pending: t("atsIntegrations.pendingConnection"),
+    connected: t("atsIntegrations.connectionActive"),
+    reconnect_required: t("atsIntegrations.reconnect"),
+  };
+
   const copy = async (url: string) => {
     try {
       await navigator.clipboard.writeText(url);
@@ -115,7 +122,7 @@ export function AtsIntegrationsPanel() {
 
   return (
     <div className="space-y-6">
-      <p className="twin-muted max-w-2xl text-sm leading-relaxed">{setup.linkage_note}</p>
+
       <div className="grid gap-4 sm:grid-cols-2">
         {setup.oauth_connections.map((c) => (
           <Card key={c.provider} className="flex flex-col p-5">
@@ -128,7 +135,7 @@ export function AtsIntegrationsPanel() {
                   : t("atsIntegrations.oauthComingSoon")}
             </p>
             <p className="mt-3 text-[10px] font-semibold uppercase tracking-wider text-[var(--twin-muted)]">
-              {t("atsIntegrations.oauthStatus")}: {c.status}
+              {t("atsIntegrations.oauthStatus")}: {connectionLabels[c.status] ?? t("atsIntegrations.unknownState")}
             </p>
             <button
               type="button"

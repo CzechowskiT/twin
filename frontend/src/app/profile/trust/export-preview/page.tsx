@@ -1,5 +1,5 @@
-import { CandidateExportPreviewWorkspace } from "@/components/candidate/candidate-export-preview-workspace";
+import { AccountPrivacyWorkspace } from "@/components/candidate/account-privacy-workspace";
 
 export default function ProfileExportPreviewAliasPage() {
-  return <CandidateExportPreviewWorkspace />;
+  return <AccountPrivacyWorkspace view="export-preview" />;
 }

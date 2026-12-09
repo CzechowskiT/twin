@@ -1,5 +1,5 @@
-import { RecruiterTrustReviewQueueWorkspace } from "@/components/recruiter/recruiter-trust-review-queue-workspace";
+import { HiringOperationsWorkspace } from "@/components/workspace/hiring-operations-workspace";
 
-export default function RecruiterTrustReviewQueuePage() {
-  return <RecruiterTrustReviewQueueWorkspace />;
+export default function Page() {
+  return <HiringOperationsWorkspace view="queue" />;
 }

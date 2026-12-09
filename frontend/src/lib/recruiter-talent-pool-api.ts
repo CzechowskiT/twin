@@ -1,7 +1,8 @@
 /** Recruiter talent pool C2 API helpers — list, add, detail, archive. */
 
 import type { TalentPoolPayload, TalentPoolRecord } from "@/lib/recruiter-talent-pool";
-import { recruiterCompanyQuery, recruiterJwtAuthHeaders } from "@/lib/recruiter-jwt";
+import { fetchWorkspaceRoute } from "@/lib/recruiter-inbox";
+import { recruiterCompanyQuery } from "@/lib/recruiter-jwt";
 
 export type TalentPoolAddInput = {
   display_name: string;
@@ -28,8 +29,7 @@ export async function fetchRecruiterTalentPool(
   const params = recruiterCompanyQuery(companySlug);
   if (opts?.search) params.set("search", opts.search);
   if (opts?.includeArchived) params.set("include_archived", "true");
-  const res = await fetch(`/api/recruiter/talent-pool?${params.toString()}`, {
-    headers: recruiterJwtAuthHeaders(jwt),
+  const res = await fetchWorkspaceRoute(fetch, jwt, `/api/recruiter/talent-pool?${params.toString()}`, {
   });
   if (!res.ok) return null;
   return (await res.json()) as TalentPoolPayload;
@@ -41,9 +41,9 @@ export async function addRecruiterTalentPoolCandidate(
   body: TalentPoolAddInput,
 ): Promise<TalentPoolAddResult | null> {
   const q = recruiterCompanyQuery(companySlug);
-  const res = await fetch(`/api/recruiter/talent-pool/candidates?${q}`, {
+  const res = await fetchWorkspaceRoute(fetch, jwt, `/api/recruiter/talent-pool/candidates?${q}`, {
     method: "POST",
-    headers: recruiterJwtAuthHeaders(jwt, { "Content-Type": "application/json" }),
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
   if (!res.ok) return null;
@@ -56,8 +56,7 @@ export async function fetchRecruiterTalentPoolDetail(
   recordId: number,
 ): Promise<TalentPoolRecord | null> {
   const q = recruiterCompanyQuery(companySlug);
-  const res = await fetch(`/api/recruiter/talent-pool/${recordId}?${q}`, {
-    headers: recruiterJwtAuthHeaders(jwt),
+  const res = await fetchWorkspaceRoute(fetch, jwt, `/api/recruiter/talent-pool/${recordId}?${q}`, {
   });
   if (!res.ok) return null;
   return (await res.json()) as TalentPoolRecord;
@@ -69,9 +68,8 @@ export async function archiveRecruiterTalentPoolRecord(
   recordId: number,
 ): Promise<TalentPoolRecord | null> {
   const q = recruiterCompanyQuery(companySlug);
-  const res = await fetch(`/api/recruiter/talent-pool/${recordId}?${q}`, {
+  const res = await fetchWorkspaceRoute(fetch, jwt, `/api/recruiter/talent-pool/${recordId}?${q}`, {
     method: "PATCH",
-    headers: recruiterJwtAuthHeaders(jwt),
   });
   if (!res.ok) return null;
   return (await res.json()) as TalentPoolRecord;

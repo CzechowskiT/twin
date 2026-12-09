@@ -1,5 +1,7 @@
 "use client";
 
+import { fetchWorkspaceRoute } from "@/lib/recruiter-inbox";
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { RecruiterAccessFields } from "@/components/recruiter/recruiter-access-fields";
@@ -8,7 +10,7 @@ import { Card, Shell } from "@/components/ui";
 import { WorkspaceStatusBadge } from "@/components/workspace/workspace-status-badge";
 import {
   mergeCompanyOptions,
-  readRecruiterInboxSession,
+  readWorkspaceAccess,
   recruiterInboxQuery,
   resolveCompanySlugFromRaw,
   writeRecruiterInboxSession,
@@ -24,16 +26,20 @@ type InterviewRow = {
 };
 
 export default function RecruiterCalendarPage() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const [token, setToken] = useState("");
   const [companyRaw, setCompanyRaw] = useState("");
   const [rows, setRows] = useState<InterviewRow[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [holdTitle, setHoldTitle] = useState("Interview hold");
+  const [holdTitle, setHoldTitle] = useState("");
+  const [startTime, setStartTime] = useState("");
+  const [endTime, setEndTime] = useState("");
+  const validRange = Boolean(startTime && endTime && new Date(endTime) > new Date(startTime));
+  const [loaded, setLoaded] = useState(false);
 
   const companyOptions = useMemo(
-    () => mergeCompanyOptions(readRecruiterInboxSession().companySlug, companyRaw),
+    () => mergeCompanyOptions(readWorkspaceAccess().companySlug, companyRaw),
     [companyRaw],
   );
   const knownSlugs = useMemo(() => new Set(companyOptions.map((o) => o.slug)), [companyOptions]);
@@ -43,7 +49,7 @@ export default function RecruiterCalendarPage() {
   );
 
   useEffect(() => {
-    const session = readRecruiterInboxSession();
+    const session = readWorkspaceAccess();
     queueMicrotask(() => {
       setToken(session.token);
       setCompanyRaw(session.companySlug);
@@ -55,21 +61,27 @@ export default function RecruiterCalendarPage() {
     const slug = companySlug;
     if (!tkn || !slug) {
       setRows([]);
+      setLoaded(false);
       return;
     }
+    setLoaded(false);
     writeRecruiterInboxSession(tkn, slug);
     setLoading(true);
     setError(null);
     try {
       const q = recruiterInboxQuery(tkn, slug);
-      const res = await fetch(`/api/recruiter/calendar/interviews?${q}`, { cache: "no-store" });
+      const res = await fetchWorkspaceRoute(fetch, tkn, `/api/recruiter/calendar/interviews?${q}`, { cache: "no-store" });
       if (!res.ok) {
         setError(t("recruiterCalendar.loadFailed"));
         setRows([]);
         return;
       }
       const data = (await res.json()) as { interviews?: InterviewRow[]; holds?: InterviewRow[] };
-      setRows([...(data.interviews ?? []), ...(data.holds ?? [])]);
+      setRows([...(data.interviews ?? []), ...(data.holds ?? [])].sort((a, b) => (a.starts_at ?? "").localeCompare(b.starts_at ?? "")));
+      setLoaded(true);
+    } catch {
+      setRows([]);
+      setError(t("recruiterCalendar.loadFailed"));
     } finally {
       setLoading(false);
     }
@@ -83,9 +95,10 @@ export default function RecruiterCalendarPage() {
     setError(null);
     try {
       const q = recruiterInboxQuery(tkn, slug);
-      const start = new Date(Date.now() + 86400000);
-      const end = new Date(start.getTime() + 3600000);
-      const res = await fetch(`/api/recruiter/calendar/holds?${q}`, {
+      const start = new Date(startTime);
+      const end = new Date(endTime);
+      if (!validRange || !holdTitle.trim()) return;
+      const res = await fetchWorkspaceRoute(fetch, tkn, `/api/recruiter/calendar/holds?${q}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -99,11 +112,16 @@ export default function RecruiterCalendarPage() {
         setError(t("recruiterCalendar.saveFailed"));
         return;
       }
+      setHoldTitle("");
+      setStartTime("");
+      setEndTime("");
       await load();
+    } catch {
+      setError(t("recruiterCalendar.saveFailed"));
     } finally {
       setLoading(false);
     }
-  }, [token, companySlug, holdTitle, load, t]);
+  }, [token, companySlug, holdTitle, startTime, endTime, validRange, load, t]);
 
   useEffect(() => {
     queueMicrotask(() => void load());
@@ -116,7 +134,7 @@ export default function RecruiterCalendarPage() {
           <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--twin-muted-strong)]">
             {t("recruiterCalendar.eyebrow")}
           </p>
-          <WorkspaceStatusBadge status="live" />
+          <WorkspaceStatusBadge status={loaded ? "live" : "needs_setup"} />
         </div>
         <h1 className="twin-section-title mt-2 text-2xl sm:text-3xl">{t("recruiterCalendar.title")}</h1>
         <p className="twin-muted mt-3 text-sm leading-relaxed">{t("recruiterCalendar.liveLead")}</p>
@@ -157,10 +175,14 @@ export default function RecruiterCalendarPage() {
               onChange={(e) => setHoldTitle(e.target.value)}
             />
           </label>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label>{t("recruiterCalendar.startTime")}<input className="twin-input mt-1 block w-full" type="datetime-local" value={startTime} onChange={e => setStartTime(e.target.value)} /></label>
+            <label>{t("recruiterCalendar.endTime")}<input className="twin-input mt-1 block w-full" type="datetime-local" min={startTime} value={endTime} onChange={e => setEndTime(e.target.value)} /></label>
+          </div>
           <button
             type="button"
             className="twin-btn-primary disabled:opacity-50"
-            disabled={loading || !token.trim() || !companySlug}
+            disabled={loading || !loaded || !validRange || !holdTitle.trim()}
             onClick={() => void createHold()}
           >
             {t("recruiterCalendar.createHoldCta")}
@@ -175,15 +197,15 @@ export default function RecruiterCalendarPage() {
             <ul className="mt-3 space-y-2">
               {rows.map((row, idx) => (
                 <li
-                  key={`${row.id ?? idx}`}
+                  key={`${row.source ?? "hold"}:${row.id ?? idx}`}
                   className="rounded-md bg-[var(--twin-surface-soft)] px-3 py-2 text-sm"
                 >
                   <span className="font-medium">{row.title || row.company_name || "Hold"}</span>
                   {row.starts_at ? (
-                    <span className="twin-muted ml-2">{row.starts_at}</span>
+                    <span className="twin-muted ml-2">{new Date(row.starts_at).toLocaleString(locale)}</span>
                   ) : null}
                   {row.status ? (
-                    <span className="twin-muted ml-2">· {row.status}</span>
+                    <span className="twin-muted ml-2">· {row.status === "draft" ? t("recruiterCalendar.localHold") : row.status}</span>
                   ) : null}
                 </li>
               ))}

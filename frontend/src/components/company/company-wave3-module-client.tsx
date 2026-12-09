@@ -1,5 +1,7 @@
 "use client";
 
+import { fetchWorkspaceRoute } from "@/lib/recruiter-inbox";
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { CompanyWorkspaceNav } from "@/components/company/company-workspace-nav";
@@ -14,7 +16,7 @@ import {
 } from "@/lib/company-wave3-modules";
 import {
   mergeCompanyOptions,
-  readRecruiterInboxSession,
+  readWorkspaceAccess,
   recruiterInboxQuery,
   resolveCompanySlugFromRaw,
   writeRecruiterInboxSession,
@@ -46,7 +48,7 @@ export function CompanyWave3ModuleClient({ moduleId }: Props) {
 
   const [token, setToken] = useState("");
   const [companyRaw, setCompanyRaw] = useState("");
-  const [subjectId, setSubjectId] = useState("cand-synth-wave3");
+  const [subjectId, setSubjectId] = useState("");
   const [payload, setPayload] = useState<unknown>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -57,7 +59,7 @@ export function CompanyWave3ModuleClient({ moduleId }: Props) {
   const [notifPreview, setNotifPreview] = useState("Wave3 notification draft preview");
 
   const companyOptions = useMemo(
-    () => mergeCompanyOptions(readRecruiterInboxSession().companySlug, companyRaw),
+    () => mergeCompanyOptions(readWorkspaceAccess().companySlug, companyRaw),
     [companyRaw],
   );
   const knownSlugs = useMemo(() => new Set(companyOptions.map((o) => o.slug)), [companyOptions]);
@@ -67,7 +69,7 @@ export function CompanyWave3ModuleClient({ moduleId }: Props) {
   );
 
   useEffect(() => {
-    const session = readRecruiterInboxSession();
+    const session = readWorkspaceAccess();
     queueMicrotask(() => {
       setToken(session.token);
       setCompanyRaw(session.companySlug);
@@ -77,7 +79,7 @@ export function CompanyWave3ModuleClient({ moduleId }: Props) {
   const load = useCallback(async () => {
     const tkn = token.trim();
     const slug = companySlug;
-    if (!tkn || !slug) {
+    if (!tkn || !slug || (moduleId === "trust-summary" && !subjectId.trim())) {
       setPayload(null);
       return;
     }
@@ -87,7 +89,7 @@ export function CompanyWave3ModuleClient({ moduleId }: Props) {
     try {
       const q = new URLSearchParams(recruiterInboxQuery(tkn, slug));
       if (moduleId === "trust-summary") {
-        q.set("subject_id", subjectId.trim() || "cand-synth-wave3");
+        q.set("subject_id", subjectId.trim());
       }
       const method = moduleId === "notifications" ? "POST" : "GET";
       const init: RequestInit = { method, cache: "no-store" };
@@ -99,7 +101,7 @@ export function CompanyWave3ModuleClient({ moduleId }: Props) {
           send: false,
         });
       }
-      const res = await fetch(`/api/company/wave3/${meta.apiPath}?${q}`, init);
+      const res = await fetchWorkspaceRoute(fetch, tkn, `/api/company/wave3/${meta.apiPath}?${q}`, init);
       if (!res.ok) {
         setPayload(null);
         setError(t(tk("loadFailed")));
@@ -125,7 +127,7 @@ export function CompanyWave3ModuleClient({ moduleId }: Props) {
     setError(null);
     try {
       const q = recruiterInboxQuery(tkn, slug);
-      const res = await fetch(`/api/company/wave3/org-settings?${q}`, {
+      const res = await fetchWorkspaceRoute(fetch, tkn, `/api/company/wave3/org-settings?${q}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -155,12 +157,12 @@ export function CompanyWave3ModuleClient({ moduleId }: Props) {
     setError(null);
     try {
       const q = recruiterInboxQuery(tkn, slug);
-      const res = await fetch(`/api/company/wave3/scorecards?${q}`, {
+      const res = await fetchWorkspaceRoute(fetch, tkn, `/api/company/wave3/scorecards?${q}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           subject_type: "candidate",
-          subject_id: subjectId.trim() || "cand-synth-wave3",
+          subject_id: subjectId.trim(),
           decision_code: "advance",
           summary: scoreSummary.slice(0, 500) || "Wave3 scorecard",
           rating: 3,

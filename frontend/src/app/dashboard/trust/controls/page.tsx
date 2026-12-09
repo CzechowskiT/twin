@@ -1,5 +1,5 @@
-import { CandidateControlCenterWorkspace } from "@/components/candidate/candidate-control-center-workspace";
+import { AccountPrivacyWorkspace } from "@/components/candidate/account-privacy-workspace";
 
 export default function CandidateControlCenterPage() {
-  return <CandidateControlCenterWorkspace />;
+  return <AccountPrivacyWorkspace view="controls" />;
 }

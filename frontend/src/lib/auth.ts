@@ -1,3 +1,4 @@
+import { clearRecruiterInboxSession } from "@/lib/recruiter-inbox";
 import { clearSessionPersona } from "@/lib/session-persona";
 
 const TOKEN_KEY = "twin_access_token";
@@ -81,6 +82,7 @@ export function clearToken(): void {
       /* The browser may deny access to one of the storage areas. */
     }
   }
+  clearRecruiterInboxSession();
   clearSessionPersona();
   if (clearedAccess) window.dispatchEvent?.(new Event(SESSION_CHANGE_EVENT));
 }

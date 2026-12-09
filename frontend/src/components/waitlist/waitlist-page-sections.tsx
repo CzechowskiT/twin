@@ -21,16 +21,16 @@ export function WaitlistFoundingCounter({
   statsLive,
 }: {
   copy: Copy;
-  spotsRemaining: number;
+  spotsRemaining: number | null;
   cap: number;
-  total: number;
+  total: number | null;
   loading: boolean;
   error: boolean;
   statsLive: boolean;
 }) {
   const { locale } = useTranslation();
   const numberLocale = LOCALE_HTML_LANG[locale];
-  const filled = Math.min(100, Math.round(((cap - spotsRemaining) / Math.max(cap, 1)) * 100));
+  const filled = spotsRemaining === null ? undefined : Math.min(100, Math.round(((cap - spotsRemaining) / Math.max(cap, 1)) * 100));
 
   return (
     <motion.article
@@ -44,7 +44,7 @@ export function WaitlistFoundingCounter({
       <div className="wl-founding-counter__main">
         {loading ? (
           <p className="wl-founding-counter__loading">{copy.statsLoadingLabel}</p>
-        ) : (
+        ) : spotsRemaining !== null ? (
           <>
             <p className="wl-founding-counter__spots">
               <AnimatedCounter value={spotsRemaining} locale={numberLocale} />
@@ -54,9 +54,9 @@ export function WaitlistFoundingCounter({
               {formatWaitlist(copy.counterOfCap, { cap })}
             </p>
           </>
-        )}
+        ) : null}
       </div>
-      <div
+      {filled !== undefined && <div
         className="wl-founding-counter__bar"
         role="progressbar"
         aria-valuenow={filled}
@@ -65,9 +65,9 @@ export function WaitlistFoundingCounter({
         aria-label={copy.counterProgressAria}
       >
         <div className="wl-founding-counter__fill" style={{ width: `${filled}%` }} />
-      </div>
+      </div>}
       <div className="wl-founding-counter__meta">
-        {!loading ? (
+        {!loading && total !== null ? (
           <p className="wl-founding-counter__signed">
             {formatWaitlist(copy.counterOnList, { signed: total.toLocaleString(numberLocale) })}
           </p>

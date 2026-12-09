@@ -1,5 +1,7 @@
 "use client";
 
+import { fetchWorkspaceRoute } from "@/lib/recruiter-inbox";
+
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
@@ -7,11 +9,10 @@ import { RecruiterAccessFields } from "@/components/recruiter/recruiter-access-f
 import { RecruiterWorkspaceNav } from "@/components/recruiter/recruiter-workspace-nav";
 import { useTranslation } from "@/components/language-provider";
 import { useAbortableFetch } from "@/hooks/use-abortable-fetch";
-import { useLoadWhenVisible } from "@/hooks/use-load-when-visible";
 import { Card, Shell } from "@/components/ui";
 import {
   mergeCompanyOptions,
-  readRecruiterInboxSession,
+  readWorkspaceAccess,
   recruiterInboxQuery,
   resolveCompanySlugFromRaw,
   writeRecruiterInboxSession,
@@ -29,7 +30,6 @@ import { atsImportReadinessHref } from "@/lib/ats-import-readiness";
 export default function RecruiterTalentPoolImportClient() {
   const { t } = useTranslation();
   const { fetch: fetchAbortable } = useAbortableFetch();
-  const previewDeferred = useLoadWhenVisible({ rootMargin: "100px 0px" });
   const [token, setToken] = useState("");
   const [companyRaw, setCompanyRaw] = useState("");
   const [csvText, setCsvText] = useState(TALENT_POOL_CSV_TEMPLATE);
@@ -39,7 +39,7 @@ export default function RecruiterTalentPoolImportClient() {
   const [error, setError] = useState<string | null>(null);
 
   const companyOptions = useMemo(
-    () => mergeCompanyOptions(companyRaw, readRecruiterInboxSession().companySlug),
+    () => mergeCompanyOptions(companyRaw, readWorkspaceAccess().companySlug),
     [companyRaw],
   );
   const knownSlugs = useMemo(() => new Set(companyOptions.map((o) => o.slug)), [companyOptions]);
@@ -49,7 +49,7 @@ export default function RecruiterTalentPoolImportClient() {
   );
 
   useEffect(() => {
-    const s = readRecruiterInboxSession();
+    const s = readWorkspaceAccess();
     queueMicrotask(() => {
       setToken(s.token);
       setCompanyRaw(s.companySlug);
@@ -66,7 +66,7 @@ export default function RecruiterTalentPoolImportClient() {
     setCommitResult(null);
     try {
       const q = talentPoolImportQuery(tkn, slug);
-      const res = await fetchAbortable(`/api/recruiter/talent-pool/import/preview?${q}`, {
+      const res = await fetchWorkspaceRoute(fetchAbortable, tkn, `/api/recruiter/talent-pool/import/preview?${q}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ csv_text: csvText, import_source: "csv_paste" }),
@@ -92,7 +92,7 @@ export default function RecruiterTalentPoolImportClient() {
     setError(null);
     try {
       const q = talentPoolImportQuery(tkn, slug);
-      const res = await fetchAbortable(`/api/recruiter/talent-pool/import/commit?${q}`, {
+      const res = await fetchWorkspaceRoute(fetchAbortable, tkn, `/api/recruiter/talent-pool/import/commit?${q}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ import_id: preview.import_id }),
@@ -102,6 +102,7 @@ export default function RecruiterTalentPoolImportClient() {
         return;
       }
       setCommitResult((await res.json()) as TalentPoolCommitPayload);
+      setPreview(null);
     } finally {
       setLoading(false);
     }
@@ -147,10 +148,10 @@ export default function RecruiterTalentPoolImportClient() {
           data-testid={RECRUITER_TALENT_POOL_MARKERS.csvPaste}
           className="twin-input min-h-[180px] w-full font-mono text-xs"
           value={csvText}
-          onChange={(e) => setCsvText(e.target.value)}
+          onChange={(e) => { setCsvText(e.target.value); setPreview(null); setCommitResult(null); }}
         />
         <div className="mt-4 flex flex-wrap gap-3">
-          <button type="button" className="twin-btn-primary" disabled={loading} onClick={() => void runPreview()}>
+          <button type="button" className="twin-btn-primary" disabled={loading || !token.trim() || !companySlug || !csvText.trim()} onClick={() => void runPreview()}>
             {loading ? t("recruiterTalentPoolImport.previewing") : t("recruiterTalentPoolImport.previewCta")}
           </button>
         </div>
@@ -158,8 +159,6 @@ export default function RecruiterTalentPoolImportClient() {
       </Card>
 
       {preview ? (
-        <div ref={previewDeferred.ref}>
-          {previewDeferred.shouldLoad ? (
         <Card variant="soft" className="mb-6 p-4" data-testid={RECRUITER_TALENT_POOL_MARKERS.previewPanel}>
           <h2 className="mb-2 text-sm font-semibold">{t("recruiterTalentPoolImport.previewTitle")}</h2>
           <p className="twin-muted mb-3 text-xs">
@@ -190,10 +189,6 @@ export default function RecruiterTalentPoolImportClient() {
             </button>
           ) : null}
         </Card>
-          ) : (
-            <div className="mb-6 h-32 animate-pulse rounded-xl border border-[var(--twin-border)]/60 bg-[var(--twin-surface-soft)]/40" />
-          )}
-        </div>
       ) : null}
 
       {commitResult ? (

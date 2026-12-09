@@ -1,5 +1,5 @@
-import { CandidateConsentReceiptWorkspace } from "@/components/candidate/candidate-consent-receipt-workspace";
+import { AccountPrivacyWorkspace } from "@/components/candidate/account-privacy-workspace";
 
 export default function CandidateConsentReceiptPage() {
-  return <CandidateConsentReceiptWorkspace />;
+  return <AccountPrivacyWorkspace view="consent-receipt" />;
 }

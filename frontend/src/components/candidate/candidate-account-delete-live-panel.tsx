@@ -15,12 +15,15 @@ import {
 } from "@/lib/candidate-revoke-delete";
 import Link from "next/link";
 
+import { issueStepUpToken } from "@/lib/step-up";
+
 const CONFIRMATION_PHRASE = "DELETE";
 
 export function CandidateAccountDeleteLivePanel() {
   const { t } = useTranslation();
   const router = useRouter();
   const [confirmation, setConfirmation] = useState("");
+  const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
@@ -39,12 +42,14 @@ export function CandidateAccountDeleteLivePanel() {
     }
     setBusy(true);
     try {
-      await deleteCandidateAccount(CONFIRMATION_PHRASE, token);
+      const once = await issueStepUpToken("ACCOUNT_DELETION", password);
+      await deleteCandidateAccount(CONFIRMATION_PHRASE, token, once);
       clearToken();
       setDone(true);
     } catch {
       setError(t("candidateRevokeDelete.liveDeleteFailed"));
     } finally {
+      setPassword("");
       setBusy(false);
     }
   }
@@ -92,6 +97,9 @@ export function CandidateAccountDeleteLivePanel() {
               data-testid="candidate-account-delete-confirmation"
             />
             <p className="text-xs text-[var(--twin-muted-strong)]">{t("candidateRevokeDelete.liveConfirmHint")}</p>
+            <label className="block text-sm">{t("accountPrivacy.password")}
+              <input type="password" required autoComplete="current-password" className="twin-input mt-1 block w-full" value={password} onChange={(e) => setPassword(e.target.value)} />
+            </label>
             {error ? (
               <p className="text-sm text-red-600" role="alert" data-testid="candidate-account-delete-error">
                 {error}
@@ -100,7 +108,7 @@ export function CandidateAccountDeleteLivePanel() {
             <div className="flex flex-wrap gap-3">
               <button
                 type="submit"
-                disabled={busy || confirmation.trim() !== CONFIRMATION_PHRASE}
+                disabled={busy || !password || confirmation.trim() !== CONFIRMATION_PHRASE}
                 className="twin-btn-secondary twin-touch-target disabled:cursor-not-allowed disabled:opacity-50"
                 data-testid="candidate-account-delete-submit"
               >

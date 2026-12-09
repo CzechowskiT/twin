@@ -1,5 +1,5 @@
-import { CompanyHiringCommandCenterWorkspace } from "@/components/company/company-hiring-command-center-workspace";
+import { HiringOperationsWorkspace } from "@/components/workspace/hiring-operations-workspace";
 
-export default function CompanyHiringCommandCenterPage() {
-  return <CompanyHiringCommandCenterWorkspace />;
+export default function Page() {
+  return <HiringOperationsWorkspace view="command" />;
 }

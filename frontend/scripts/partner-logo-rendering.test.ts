@@ -79,9 +79,10 @@ test("5 mark renderer never emits <img> — inline vector/text only, no broken s
 
 test("6 SafeCompanyLogo (full marquee) never renders an <img> with a missing/empty src", () => {
   const safe = read(SAFE_COMPANY_LOGO_FILE);
-  assert.match(safe, /const src = exhausted \? undefined : urls\[step\]/);
-  assert.match(safe, /showImg = Boolean\(src\) && !imgBroken/);
-  assert.match(safe, /\{showImg && src \?/, "img must only render when a resolved, non-empty src exists");
+  assert.match(safe, /const src = urls\[step\]/);
+  assert.match(safe, /loadedSource === src/);
+  assert.match(safe, /\{src \? \(\s*\/\/[\s\S]*?<img/, "the image requires a non-empty source");
+  assert.match(safe, /\{!ready && \([\s\S]*?\{name\}/, "show the company name until its image is ready");
   assert.doesNotMatch(safe, /src=""/);
 });
 

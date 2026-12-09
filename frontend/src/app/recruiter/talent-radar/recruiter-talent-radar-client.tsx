@@ -1,5 +1,7 @@
 "use client";
 
+import { fetchWorkspaceRoute } from "@/lib/recruiter-inbox";
+
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
@@ -25,7 +27,7 @@ import {
   mergeCompanyOptions,
   parseRecruiterInviteSearchParams,
   readRecruiterInboxDemoEnv,
-  readRecruiterInboxSession,
+  readWorkspaceAccess,
   resolveCompanySlugFromRaw,
   writeRecruiterInboxSession,
 } from "@/lib/recruiter-inbox";
@@ -129,7 +131,7 @@ export default function RecruiterTalentRadarClient() {
     () =>
       mergeCompanyOptions(
         companyRaw,
-        readRecruiterInboxSession().companySlug,
+        readWorkspaceAccess().companySlug,
         parseRecruiterInviteSearchParams(searchParams).companySlug,
         readRecruiterInboxDemoEnv().companySlug,
       ),
@@ -145,7 +147,7 @@ export default function RecruiterTalentRadarClient() {
 
   useEffect(() => {
     const fromUrl = parseRecruiterInviteSearchParams(searchParams);
-    const session = readRecruiterInboxSession();
+    const session = readWorkspaceAccess();
     const demoEnv = readRecruiterInboxDemoEnv();
     queueMicrotask(() => {
       setToken(fromUrl.token || session.token || demoEnv.token || "");
@@ -159,8 +161,8 @@ export default function RecruiterTalentRadarClient() {
       const tkn = token.trim();
       const slug = companySlug;
       if (!tkn || !slug) return null;
-      const q = new URLSearchParams({ company_slug: slug, token: tkn });
-      const res = await fetch(`/api/recruiter/talent-radar/decisions?${q}`, {
+      const q = new URLSearchParams({ company_slug: slug });
+      const res = await fetchWorkspaceRoute(fetch, tkn, `/api/recruiter/talent-radar/decisions?${q}`, {
         method: "POST",
         headers: { "Content-Type": "application/json", "X-Locale": getClientApiLocale() ?? "en" },
         body: JSON.stringify(body),
@@ -230,7 +232,7 @@ export default function RecruiterTalentRadarClient() {
     setCompanyRaw(slug);
     try {
       const q = talentRadarQueryParams(tkn, slug, filters);
-      const res = await fetchAbortable(`/api/recruiter/talent-radar?${q}`, {
+      const res = await fetchWorkspaceRoute(fetchAbortable, tkn, `/api/recruiter/talent-radar?${q}`, {
         cache: "no-store",
         headers: { "X-Locale": getClientApiLocale() ?? "en" },
       });
@@ -318,10 +320,10 @@ export default function RecruiterTalentRadarClient() {
             eyebrowKey="recruiterTalentRadar.eyebrow"
             titleKey="recruiterTalentRadar.title"
             leadKey="recruiterTalentRadar.lead"
-            status="pilot"
+            status={loaded && !loadError && !authError && !isDemo ? "live" : "needs_setup"}
             testId={RECRUITER_TALENT_RADAR_MARKERS.hero}
           />
-          {TALENT_RADAR_LIMITED_PILOT ? (
+          {TALENT_RADAR_LIMITED_PILOT && isDemo ? (
             <p
               className="twin-muted mb-4 text-sm leading-relaxed"
               data-seven-day-talent-radar-pilot-boundary

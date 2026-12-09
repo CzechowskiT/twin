@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
 import { useTranslation } from "@/components/language-provider";
 import type { TranslationKey } from "@/lib/i18n";
@@ -25,12 +25,18 @@ import {
 
 import { SystemOfRecordModuleCard } from "./system-of-record-module-card";
 
+import { accountModuleProbes, readModuleReadiness, type ModuleReadiness } from "@/lib/workspace-module-readiness";
+import { subscribeToAuthSession } from "@/lib/auth";
+
+const AvailabilityContext = createContext<Record<string, ModuleReadiness>>({});
+
 function SoRModuleGrid({ routes }: { routes: readonly SystemOfRecordRouteEntry[] }) {
+  const readiness = useContext(AvailabilityContext);
   return (
     <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {routes.map((route) => (
         <li key={route.id} className="min-w-0">
-          <SystemOfRecordModuleCard route={route} />
+          <SystemOfRecordModuleCard route={route} availability={route.id in accountModuleProbes ? readiness[route.id] ?? "checking" : undefined} />
         </li>
       ))}
     </ul>
@@ -98,7 +104,23 @@ export function SystemOfRecordNavigationHub({
 }) {
   const { t } = useTranslation();
   const routes = getSystemOfRecordRoutesForPersona(persona);
-  const surface = splitActivationSurfaceRoutes(persona, routes);
+  const [readiness, setReadiness] = useState<Record<string, ModuleReadiness>>({});
+  useEffect(() => {
+    let controller: AbortController | null = null;
+    function refresh() {
+      controller?.abort();
+      const current = new AbortController();
+      controller = current;
+      setReadiness({});
+      void readModuleReadiness(persona, current.signal).then(result => { if (!current.signal.aborted) setReadiness(result); });
+    }
+    refresh();
+    const unsubscribe = subscribeToAuthSession(refresh);
+    window.addEventListener("pageshow", refresh);
+    return () => { controller?.abort(); unsubscribe(); window.removeEventListener("pageshow", refresh); };
+  }, [persona]);
+  const availableRoutes = persona === "investor" ? [] : routes.filter(r => r.id in accountModuleProbes);
+  const surface = splitActivationSurfaceRoutes(persona, routes.filter(r => !availableRoutes.includes(r)));
   const [boardExpanded, setBoardExpanded] = useState(!INVESTOR_BOARD_COLLAPSED_DEFAULT);
 
   const investorProductRoutes = [
@@ -115,7 +137,7 @@ export function SystemOfRecordNavigationHub({
   ]).boardEvidence;
 
   return (
-    <section
+    <AvailabilityContext.Provider value={readiness}><section
       className="rounded-2xl border border-[var(--twin-border)]/80 bg-[var(--twin-surface-2)]/40 p-4 sm:p-5"
       aria-labelledby={`sor-hub-${persona}-title`}
       data-testid={SYSTEM_OF_RECORD_HUB_MARKER}
@@ -150,9 +172,7 @@ export function SystemOfRecordNavigationHub({
             })}
           </div>
           {HIDE_BOARD_FROM_INVESTOR_DEFAULT_HUB ? (
-            <div data-seven-day-investor-board-hidden className="sr-only">
-              Board evidence hidden from default investor hub
-            </div>
+            <div data-seven-day-investor-board-hidden hidden />
           ) : investorBoardRoutes.length > 0 ? (
             <div data-product-surface-board data-seven-day-investor-board>
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -184,6 +204,7 @@ export function SystemOfRecordNavigationHub({
         </div>
       ) : (
         <div className="mt-4 space-y-6" data-product-surface-hub={persona}>
+          <ActivationHubSection sectionId="account" titleKey="hiringDesk.modules" leadKey="hiringDesk.availability" routes={availableRoutes} />
           <ActivationHubSection
             sectionId="core"
             titleKey="productSurface.coreSectionTitle"
@@ -214,6 +235,6 @@ export function SystemOfRecordNavigationHub({
         </div>
       )}
       {children}
-    </section>
+    </section></AvailabilityContext.Provider>
   );
 }

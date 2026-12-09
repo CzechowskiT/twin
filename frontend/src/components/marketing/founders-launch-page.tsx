@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useTranslation } from "@/components/language-provider";
 import { useBackgroundAwareInterval } from "@/hooks/use-background-aware-interval";
@@ -46,14 +46,11 @@ export function FoundersLaunchPage() {
 
   useBackgroundAwareInterval(() => void load(), POLL_MS);
 
-  const shareUrl = useMemo(() => {
-    if (typeof window === "undefined") return "/first-1000";
-    return `${window.location.origin}/first-1000`;
-  }, []);
+  const shareUrl = "/first-1000";
 
   async function copyShare() {
     try {
-      await navigator.clipboard.writeText(shareUrl);
+      await navigator.clipboard.writeText(new URL(shareUrl, window.location.origin).href);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2400);
     } catch {
@@ -147,7 +144,7 @@ export function FoundersLaunchPage() {
                 <p key={i}>{p}</p>
               ))}
             </div>
-            {videoId ? (
+            {videoId && (
               <div className="aspect-video overflow-hidden rounded-xl border border-white/10 bg-black/40 shadow-lg">
                 <iframe
                   title={t("first1000.videoTitle")}
@@ -157,10 +154,6 @@ export function FoundersLaunchPage() {
                   allowFullScreen
                 />
               </div>
-            ) : (
-              <p className="rounded-xl border border-dashed border-white/15 bg-slate-950/40 p-4 text-xs leading-relaxed text-slate-500">
-                {t("first1000.videoHint")}
-              </p>
             )}
           </div>
 

@@ -70,6 +70,24 @@ export function readRecruiterInboxSession(): { token: string; companySlug: strin
   }
 }
 
+/** Resolve access for signed-in workspaces, including a session already exchanged for a JWT. */
+export function readWorkspaceAccess(): { token: string; companySlug: string } {
+  const session = readRecruiterApiSession();
+  return { token: session.jwt || session.pilotToken, companySlug: session.companySlug };
+}
+
+/** Authenticated fetch for same-origin employer routes. Legacy codes travel in a header only. */
+export function fetchWorkspaceRoute(transport: typeof fetch, credential: string, path: string, init?: RequestInit): Promise<Response> {
+  if (!/^\/api\/(recruiter|company)\//.test(path)) throw new Error("invalid_workspace_route");
+  const url = new URL(path, window.location.origin);
+  url.searchParams.delete("token");
+  const headers = new Headers(init?.headers);
+  const session = readRecruiterJwtSession();
+  if (credential && session.jwt === credential) headers.set("Authorization", `Bearer ${credential}`);
+  else if (credential) headers.set("X-Twin-Recruiter-Token", credential);
+  return transport(url.pathname + url.search, { ...init, headers, cache: "no-store" });
+}
+
 /** Pilot inbox invite — JWT session preferred; legacy token blob for exchange only. */
 export function hasRecruiterPilotInboxSession(): boolean {
   if (hasRecruiterJwtSession()) return true;
@@ -125,7 +143,7 @@ export async function recruiterApiFetch(
   return fetch(`${path}${sep}${q}`, {
     cache: "no-store",
     ...init,
-    headers: recruiterProxyHeaders(session.jwt, null),
+    headers: recruiterJwtAuthHeaders(session.jwt, init?.headers),
   });
 }
 
@@ -143,7 +161,8 @@ export function clearRecruiterInboxSession(): void {
 export function writeRecruiterInboxSession(token: string, companySlug: string): void {
   if (typeof window === "undefined") return;
   try {
-    sessionStorage.setItem(RECRUITER_INBOX_STORAGE_TOKEN, token.trim());
+    const code = token.trim();
+    sessionStorage.setItem(RECRUITER_INBOX_STORAGE_TOKEN, code && code !== readRecruiterJwtSession().jwt ? code : "");
     sessionStorage.setItem(RECRUITER_INBOX_STORAGE_COMPANY, companySlug.trim());
   } catch {
     /* ignore */

@@ -1,5 +1,5 @@
-import { CandidateTrustCenterWorkspace } from "@/components/candidate/candidate-trust-center-workspace";
+import { AccountPrivacyWorkspace } from "@/components/candidate/account-privacy-workspace";
 
 export default function ProfileTrustCenterAliasPage() {
-  return <CandidateTrustCenterWorkspace />;
+  return <AccountPrivacyWorkspace view="center" />;
 }

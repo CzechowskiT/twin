@@ -1,5 +1,7 @@
 "use client";
 
+import { fetchWorkspaceRoute } from "@/lib/recruiter-inbox";
+
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
@@ -7,6 +9,7 @@ import { useTranslation } from "@/components/language-provider";
 import { useAbortableFetch } from "@/hooks/use-abortable-fetch";
 import { useLoadWhenVisible } from "@/hooks/use-load-when-visible";
 import { RecruiterAccessFields } from "@/components/recruiter/recruiter-access-fields";
+import { WorkspaceStatusBadge } from "@/components/workspace/workspace-status-badge";
 import { RecruiterWorkspaceNav } from "@/components/recruiter/recruiter-workspace-nav";
 import { TalentRadarDigestCopyButton } from "@/components/recruiter/talent-radar/talent-radar-digest-copy-button";
 import { TalentRadarDigestNarrative } from "@/components/recruiter/talent-radar/talent-radar-digest-narrative";
@@ -19,7 +22,7 @@ import { getClientApiLocale } from "@/lib/api-locale";
 import {
   mergeCompanyOptions,
   readRecruiterInboxDemoEnv,
-  readRecruiterInboxSession,
+  readWorkspaceAccess,
   resolveCompanySlugFromRaw,
   writeRecruiterInboxSession,
 } from "@/lib/recruiter-inbox";
@@ -38,7 +41,6 @@ import {
 } from "@/lib/recruiter-talent-radar-digest";
 
 const STATUS_CHIP_KEYS = [
-  "chipPilot",
   "chipHumanReview",
   "chipNoAutoOutreach",
   "chipInternalData",
@@ -73,7 +75,7 @@ export default function RecruiterTalentRadarDigestClient() {
     () =>
       mergeCompanyOptions(
         companyRaw,
-        readRecruiterInboxSession().companySlug,
+        readWorkspaceAccess().companySlug,
         readRecruiterInboxDemoEnv().companySlug,
       ),
     [companyRaw],
@@ -85,7 +87,7 @@ export default function RecruiterTalentRadarDigestClient() {
   );
 
   useEffect(() => {
-    const session = readRecruiterInboxSession();
+    const session = readWorkspaceAccess();
     const demoEnv = readRecruiterInboxDemoEnv();
     queueMicrotask(() => {
       setToken(session.token || demoEnv.token);
@@ -106,7 +108,7 @@ export default function RecruiterTalentRadarDigestClient() {
     setLoading(true);
     try {
       const q = talentRadarDigestQueryParams(tkn, slug, period);
-      const res = await fetchAbortable(`/api/recruiter/talent-radar/digest?${q}`, {
+      const res = await fetchWorkspaceRoute(fetchAbortable, tkn, `/api/recruiter/talent-radar/digest?${q}`, {
         headers: { "X-Locale": getClientApiLocale() ?? "en" },
         cache: "no-store",
       });
@@ -152,6 +154,7 @@ export default function RecruiterTalentRadarDigestClient() {
             className="mt-4 flex flex-wrap gap-2"
             data-testid={RECRUITER_TALENT_RADAR_DIGEST_MARKERS.statusChips}
           >
+            <WorkspaceStatusBadge status={payload ? "live" : "needs_setup"} />
             {STATUS_CHIP_KEYS.map((key) => (
               <span
                 key={key}

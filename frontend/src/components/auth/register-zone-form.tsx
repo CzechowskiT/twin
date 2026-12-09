@@ -25,20 +25,6 @@ type RegisterSuccessResponse = {
 
 type SessionPhase = "boot" | "anon" | "gone";
 
-const ZONE_TITLE: Record<LoginZone, TranslationKey> = {
-  candidate: "login.zoneCandidateTitle",
-  recruiter: "login.zoneRecruiterTitle",
-  company: "login.zoneCompanyTitle",
-  investor: "login.zoneInvestorTitle",
-};
-
-const ZONE_LEAD: Record<LoginZone, TranslationKey> = {
-  candidate: "login.zoneCandidateLead",
-  recruiter: "login.zoneRecruiterLead",
-  company: "login.zoneCompanyLead",
-  investor: "login.zoneInvestorLead",
-};
-
 export function RegisterZoneForm({ zone }: { zone: LoginZone }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -235,8 +221,7 @@ export function RegisterZoneForm({ zone }: { zone: LoginZone }) {
           )[zone],
         )}
       </p>
-      <h1 className="mb-2 mt-1 text-2xl font-semibold">{t(ZONE_TITLE[zone])}</h1>
-      <p className="twin-muted mb-6 text-sm leading-relaxed">{t(ZONE_LEAD[zone])}</p>
+      <h1 className="mb-2 mt-1 text-2xl font-semibold">{t("register.title")}</h1>
       <form ref={formRef} onSubmit={onSubmit}>
         <Label>{t("register.email")}</Label>
         <Input name="email" type="email" required autoComplete="email" />
@@ -277,7 +262,7 @@ export function RegisterZoneForm({ zone }: { zone: LoginZone }) {
             {t("register.consentTermsBefore")}{" "}
             <Link href="/terms" className="twin-link underline" target="_blank" rel="noopener noreferrer">
               {t("register.termsOfService")}
-            </Link>{" "}
+            </Link>
             {t("register.consentTermsAfter")}
           </span>
         </label>
@@ -286,8 +271,8 @@ export function RegisterZoneForm({ zone }: { zone: LoginZone }) {
           <span>
             {t("register.consentJobDataBefore")}{" "}
             <Link href="/privacy" className="twin-link underline" target="_blank">
-              {t("register.privacyPolicy")}
-            </Link>{" "}
+              {t("register.privacyPolicyReference")}
+            </Link>
             {t("register.consentJobDataAfter")}
           </span>
         </label>
@@ -296,8 +281,8 @@ export function RegisterZoneForm({ zone }: { zone: LoginZone }) {
           <span>
             {t("register.consentAiBefore")}{" "}
             <Link href="/privacy" className="twin-link underline" target="_blank">
-              {t("register.privacyPolicy")}
-            </Link>{" "}
+              {t("register.privacyPolicyReference")}
+            </Link>
             {t("register.consentAiAfter")}
           </span>
         </label>

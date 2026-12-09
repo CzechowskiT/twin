@@ -1,5 +1,5 @@
-import { CandidateTrustOverviewWorkspace } from "@/components/candidate/candidate-trust-overview-workspace";
+import { AccountPrivacyWorkspace } from "@/components/candidate/account-privacy-workspace";
 
 export default function ProfileTrustOverviewPage() {
-  return <CandidateTrustOverviewWorkspace />;
+  return <AccountPrivacyWorkspace view="overview" />;
 }
