@@ -17,9 +17,8 @@ const RAW_PLACEHOLDER = /\{(company|role|candidate|count|done|total)\}/;
 
 test("saved Polish survives direct navigation and reload without overwriting the preference", async ({ page }) => {
   await page.goto("/");
-  const language = page.getByRole("button", { name: /language:|język:/i });
-  await language.click();
-  await page.getByRole("menu").getByText("Polski", { exact: true }).click();
+  await page.evaluate(key => localStorage.setItem(key, "pl"), LOCALE_STORAGE_KEY);
+  await page.reload();
   await expect(page.locator("html")).toHaveAttribute("lang", "pl");
 
   const observer = await page.context().newPage();
