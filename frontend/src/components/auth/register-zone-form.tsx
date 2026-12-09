@@ -28,7 +28,7 @@ type SessionPhase = "boot" | "anon" | "gone";
 export function RegisterZoneForm({ zone }: { zone: LoginZone }) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const { setPersona } = useMarketingPersona();
   const [sessionPhase, setSessionPhase] = useState<SessionPhase>("boot");
   const [error, setError] = useState<string | null>(null);
@@ -240,10 +240,10 @@ export function RegisterZoneForm({ zone }: { zone: LoginZone }) {
         <LegalRegionNotice />
         <div className="mb-4 rounded-lg border border-[var(--twin-border)] bg-[var(--twin-input-bg)]/60 p-3">
           <Button type="button" className="w-full sm:!w-auto" onClick={acceptAllRequiredConsents}>
-            {t("register.acceptAll")}
+            {locale === "pl" ? "Zaznacz wymagane zgody" : t("register.acceptAll")}
           </Button>
           <p className="mt-2 text-xs leading-relaxed text-[var(--twin-muted-strong)]">
-            {t("register.acceptAllHint")}
+            {locale === "pl" ? "Przycisk zaznacza cztery pola potrzebne do założenia konta. Zgodę na wiadomości marketingowe możesz wybrać osobno." : t("register.acceptAllHint")}
           </p>
         </div>
         <label className="mb-4 flex items-start gap-2 text-sm">

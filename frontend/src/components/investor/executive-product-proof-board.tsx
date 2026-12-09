@@ -237,7 +237,7 @@ export function ExecutiveProductProofBoard({ workspace = false }: { workspace?: 
                         {risk.severity}
                       </span>
                     </div>
-                    <p className="twin-muted mt-1 text-xs">{risk.mitigation}</p>
+                    <p className="twin-muted mt-1 text-xs">{workspaceSystemCopy(locale, risk.mitigation)}</p>
                   </li>
                 ))}
               </ul>

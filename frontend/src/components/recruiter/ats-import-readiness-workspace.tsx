@@ -271,7 +271,7 @@ function AtsImportReadinessContent({ surface, view }: WorkspaceProps) {
                       <tr key={row.ats_field} className="border-b border-[var(--twin-border)]/50">
                         <td className="py-2 pr-3 font-mono text-[11px]">{row.ats_field}</td>
                         <td className="py-2 pr-3 font-mono text-[11px]">{row.twin_field}</td>
-                        <td className="py-2 pr-3">{row.transform}</td>
+                        <td className="py-2 pr-3">{workspaceSystemCopy(locale, row.transform)}</td>
                         <td className="py-2">
                           {row.review_required ? t("atsImportReadiness.reviewRequired") : t("atsImportReadiness.reviewOptional")}
                         </td>
@@ -355,7 +355,7 @@ function AtsImportReadinessContent({ surface, view }: WorkspaceProps) {
                     <span className="rounded-full border border-[var(--twin-border)] px-2 py-0.5 text-[10px] font-medium uppercase">
                       {t(riskSeverityKey(flag.severity))}
                     </span>
-                    <p className="mt-2">{flag.summary}</p>
+                    <p className="mt-2">{workspaceSystemCopy(locale, flag.summary)}</p>
                   </li>
                 ))}
               </ul>
@@ -426,7 +426,7 @@ function AtsImportReadinessContent({ surface, view }: WorkspaceProps) {
                       {t(auditTypeKey(event.type))}
                     </span>
                     <span>
-                      {event.at.slice(0, 10)} · {event.actor}: {event.summary}
+                      {event.at.slice(0, 10)} · {workspaceSystemCopy(locale, event.actor)}: {workspaceSystemCopy(locale, event.summary)}
                     </span>
                   </li>
                 ))}
