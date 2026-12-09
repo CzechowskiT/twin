@@ -1,5 +1,6 @@
 "use client";
 
+import { workspaceSystemCopy } from "@/lib/workspace-system-copy";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import type { ReactNode } from "react";
@@ -84,7 +85,7 @@ function PreviewNotFound() {
 }
 
 function PreviewContent({ record }: { record: PlacementVerificationRecord }) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const missingExternal = candidatePlacementMissingExternal(record);
 
   return (
@@ -116,7 +117,7 @@ function PreviewContent({ record }: { record: PlacementVerificationRecord }) {
                 {t("candidatePlacementVerification.pageEyebrow")}
               </p>
               <h1 className="twin-section-title text-2xl sm:text-3xl">{t("candidatePlacementVerification.pageTitle")}</h1>
-              <p className="text-sm text-[var(--twin-muted-strong)]">{record.headline}</p>
+              <p className="text-sm text-[var(--twin-muted-strong)]">{workspaceSystemCopy(locale, record.headline)}</p>
               <p className="text-xs text-[var(--twin-muted)]">
                 {record.role_title} · {record.company_label}
               </p>

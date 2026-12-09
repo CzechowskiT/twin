@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslation } from "@/components/language-provider";
+import { workspaceSystemCopy } from "@/lib/workspace-system-copy";
 import { useEffect, useState } from "react";
 
 import { Card } from "@/components/ui";
@@ -14,6 +16,7 @@ type PlacementSummary = {
 };
 
 export function InvestorPlacementReadonlyPanel() {
+  const { locale } = useTranslation();
   const [summary, setSummary] = useState<PlacementSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -31,15 +34,15 @@ export function InvestorPlacementReadonlyPanel() {
       className="mb-6 border-[var(--twin-border)]/80 p-5 sm:p-6"
       data-testid="investor-placement-readonly-panel"
     >
-      <h2 className="text-lg font-semibold">Placement verification (read-only)</h2>
+      <h2 className="text-lg font-semibold">{workspaceSystemCopy(locale, "Placement verification (read-only)")}</h2>
       <p className="twin-muted mt-2 max-w-3xl text-sm leading-relaxed">
-        Append-only event counts from the platform — write paths forbidden on this surface.
+        {workspaceSystemCopy(locale, "Append-only event counts from the platform — write paths forbidden on this surface.")}
       </p>
-      {error ? <p className="mt-3 text-sm text-red-600">{error}</p> : null}
+      {error ? <p className="mt-3 text-sm text-red-600">{workspaceSystemCopy(locale, error)}</p> : null}
       {summary ? (
         <div className="mt-4 space-y-3 text-sm">
           <p>
-            Total events: <span className="font-medium">{summary.total_events}</span>
+            {workspaceSystemCopy(locale, "Total events")}: <span className="font-medium">{summary.total_events}</span>
             <span className="twin-muted ml-2 text-xs">source: {summary.source}</span>
           </p>
           {Object.keys(summary.by_event_type).length > 0 ? (
@@ -51,10 +54,10 @@ export function InvestorPlacementReadonlyPanel() {
               ))}
             </ul>
           ) : (
-            <p className="twin-muted text-xs">No placement events recorded yet.</p>
+            <p className="twin-muted text-xs">{workspaceSystemCopy(locale, "No placement events recorded yet.")}</p>
           )}
           {summary.write_forbidden ? (
-            <p className="twin-muted text-xs">Write forbidden · Launch NO-GO · limited pilot boundary applies.</p>
+            <p className="twin-muted text-xs">{workspaceSystemCopy(locale, "Write forbidden · Launch NO-GO · limited pilot boundary applies.")}</p>
           ) : null}
         </div>
       ) : null}

@@ -1,5 +1,6 @@
 "use client";
 
+import { workspaceSystemCopy } from "@/lib/workspace-system-copy";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -48,7 +49,7 @@ function severityTone(severity: string): string {
 }
 
 export function ExecutiveProductProofBoard({ workspace = false }: { workspace?: boolean }) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const sorStack = getExecutiveProductProofSorStack();
   const maturity = getExecutiveProductProofMaturityMatrix();
   const delivery = getExecutiveProductProofDeliveryHistory();
@@ -125,13 +126,13 @@ export function ExecutiveProductProofBoard({ workspace = false }: { workspace?: 
                   <tbody>
                     {maturity.map((row) => (
                       <tr key={row.id} className="border-b border-[var(--twin-border)]/40">
-                        <td className="py-2 pr-3 font-medium">{row.module}</td>
+                        <td className="py-2 pr-3 font-medium">{workspaceSystemCopy(locale, row.module)}</td>
                         <td className="py-2 pr-3">
                           <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase ${maturityTone(row.maturity)}`}>
                             {row.maturity.replace("_", " ")}
                           </span>
                         </td>
-                        <td className="twin-muted py-2">{row.evidence}</td>
+                        <td className="twin-muted py-2">{workspaceSystemCopy(locale, row.evidence)}</td>
                       </tr>
                     ))}
                   </tbody>

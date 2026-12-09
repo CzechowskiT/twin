@@ -1,5 +1,6 @@
 "use client";
 
+import { workspaceSystemCopy } from "@/lib/workspace-system-copy";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useTranslation } from "@/components/language-provider";
@@ -36,7 +37,7 @@ type OpportunityIntelligencePanelProps = {
 };
 
 export function OpportunityIntelligencePanel({ selectedJobId }: OpportunityIntelligencePanelProps) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const [agg, setAgg] = useState<Aggregate | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -95,9 +96,8 @@ export function OpportunityIntelligencePanel({ selectedJobId }: OpportunityIntel
         </p>
       ) : null}
       <p className="text-xs text-[var(--twin-muted)]">
-        {t("opportunityIntel.marketObserved")}: {agg?.market?.metrics?.total_observed_jobs ?? "—"} ·{" "}
-        {t("opportunityIntel.demandTrend")}: {agg?.market?.metrics?.demand_trend ?? "UNKNOWN"} ·{" "}
-        wording={agg?.market?.wording || "observed_source"}
+        {t("opportunityIntel.marketObserved")}: {agg?.market?.metrics?.total_observed_jobs ?? workspaceSystemCopy(locale, "No data")} ·{" "}
+        {t("opportunityIntel.demandTrend")}: {agg?.market?.metrics?.demand_trend && agg.market.metrics.demand_trend !== "UNKNOWN" ? agg.market.metrics.demand_trend : workspaceSystemCopy(locale, "No data")}
       </p>
       <div className="flex flex-col gap-2">
         <label className="text-xs" htmlFor="oi-title">

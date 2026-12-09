@@ -1,5 +1,6 @@
 "use client";
 
+import { workspaceSystemCopy } from "@/lib/workspace-system-copy";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { useEffect, useMemo } from "react";
@@ -123,14 +124,14 @@ function AtsImportNotFound({ surface }: { surface: AtsImportReadinessSurface }) 
 }
 
 function ConnectorRow({ row }: { row: AtsConnectorRow }) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   return (
     <li className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--twin-border)]/60 p-3">
       <span className="font-medium">{row.name}</span>
       <span className="rounded-full border border-[var(--twin-border)] px-2 py-0.5 text-[10px] font-medium uppercase">
         {t(connectorStatusKey(row.status))}
       </span>
-      <p className="w-full text-xs text-[var(--twin-muted-strong)]">{row.note}</p>
+      <p className="w-full text-xs text-[var(--twin-muted-strong)]">{workspaceSystemCopy(locale, row.note)}</p>
     </li>
   );
 }
@@ -141,7 +142,7 @@ type WorkspaceProps = {
 };
 
 function AtsImportReadinessContent({ surface, view }: WorkspaceProps) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const record = useMemo(() => resolveAtsImportReadiness(), []);
   const sample = record?.sample_candidate;
 
@@ -294,7 +295,7 @@ function AtsImportReadinessContent({ surface, view }: WorkspaceProps) {
                   <li key={rule.id} className="rounded-lg border border-[var(--twin-border)]/60 p-3 text-xs">
                     <p className="font-semibold">{rule.strategy}</p>
                     <p className="mt-1 text-[var(--twin-muted-strong)]">{rule.signal}</p>
-                    <p className="mt-1">{rule.demo_match}</p>
+                    <p className="mt-1">{workspaceSystemCopy(locale, rule.demo_match)}</p>
                     <p className="mt-2 font-medium text-amber-600 dark:text-amber-300">
                       {t("atsImportReadiness.humanReviewRequired")}
                     </p>
@@ -315,7 +316,7 @@ function AtsImportReadinessContent({ surface, view }: WorkspaceProps) {
                     <p>
                       <span className="font-semibold">{row.ats_signal}</span> → {row.twin_field}
                     </p>
-                    <p className="mt-1 text-[var(--twin-muted-strong)]">{row.note}</p>
+                    <p className="mt-1 text-[var(--twin-muted-strong)]">{workspaceSystemCopy(locale, row.note)}</p>
                     <p className="mt-2 font-medium text-amber-600 dark:text-amber-300">
                       {t("atsImportReadiness.privacyReviewRequired")}
                     </p>
@@ -425,7 +426,7 @@ function AtsImportReadinessContent({ surface, view }: WorkspaceProps) {
                       {t(auditTypeKey(event.type))}
                     </span>
                     <span>
-                      {event.at.slice(0, 10)} — {event.actor}: {event.summary}
+                      {event.at.slice(0, 10)} · {event.actor}: {event.summary}
                     </span>
                   </li>
                 ))}

@@ -1,5 +1,6 @@
 "use client";
 
+import { workspaceSystemCopy } from "@/lib/workspace-system-copy";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
@@ -56,7 +57,7 @@ function worklistItems(items: WorkQueueItem[], t: (k: TranslationKey) => string)
 }
 
 export function RecruiterOperationalWorkQueueWorkspace() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const record = resolveRecruiterOperationalWorkQueue();
   const [sourceKey, setSourceKey] = useState<"safePersistence.demoFallback" | "safePersistence.liveApi">(
     "safePersistence.demoFallback",
@@ -93,7 +94,7 @@ export function RecruiterOperationalWorkQueueWorkspace() {
                 {t("recruiterOperationalWorkQueue.pageEyebrow")}
               </p>
               <h1 className="twin-section-title text-2xl sm:text-3xl">{t("recruiterOperationalWorkQueue.pageTitle")}</h1>
-              <p className="text-sm text-[var(--twin-muted-strong)]">{record.headline}</p>
+              <p className="text-sm text-[var(--twin-muted-strong)]">{workspaceSystemCopy(locale, record.headline)}</p>
               <p className="text-xs text-[var(--twin-muted)]" data-testid="recruiter-operational-work-queue-data-source">
                 {t(sourceKey)}
               </p>
@@ -189,7 +190,7 @@ export function RecruiterOperationalWorkQueueWorkspace() {
             <ul className="list-disc space-y-1 pl-4 text-xs">
               {record.next_best_actions.map((nba) => (
                 <li key={nba.id}>
-                  {t(nba.action_key as TranslationKey)} — {nba.candidate_display}
+                  {t(nba.action_key as TranslationKey)} · {nba.candidate_display}
                 </li>
               ))}
             </ul>
