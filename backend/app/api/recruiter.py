@@ -700,7 +700,11 @@ def recruiter_calendar_interviews(
     company_slug: str | None = Query(None, max_length=80),
 ) -> dict:
     """Live recruiter calendar list — manual schedules + holds (provider write gated)."""
-    from app.database.models import Application
+    import json
+
+    from app.database.models import Application, Job, PlatformDomainEvent
+    from app.services.company_calendar_service import list_holds
+    from app.utils.slug import slugify_company
 
     slug = _resolved_company_slug(
         db,
@@ -709,17 +713,14 @@ def recruiter_calendar_interviews(
         x_twin_recruiter_token=x_twin_recruiter_token,
         company_slug_query=company_slug,
     )
-    apps = (
-        db.query(Application)
-        .filter(Application.recruiter_scheduling_status.isnot(None))
-        .order_by(Application.id.desc())
-        .limit(50)
-        .all()
+    scheduled = db.query(Application).join(Job, Application.job_id == Job.id).filter(
+        Application.recruiter_scheduling_status.isnot(None)
     )
+    names = scheduled.with_entities(Job.company).distinct()
+    employer_names = [name for (name,) in names if name and slugify_company(name) == slug]
+    apps = scheduled.filter(Job.company.in_(employer_names)).order_by(Application.id.desc()).limit(50).all()
     interviews = []
     for app in apps:
-        if getattr(app, "company_slug", None) and app.company_slug != slug:
-            continue
         interviews.append(
             {
                 "id": app.id,
@@ -729,10 +730,23 @@ def recruiter_calendar_interviews(
                 "source": "manual_schedule",
             }
         )
+    holds = list_holds(db, company_slug=slug)["holds"]
+    # Earlier releases stored local reservations in the tenant event stream.
+    legacy = db.query(PlatformDomainEvent).filter_by(
+        event_name="recruiter.calendar_hold_draft", aggregate_type="organization_tenant", aggregate_id=slug,
+    ).order_by(PlatformDomainEvent.id.desc()).limit(50)
+    for event in legacy:
+        try:
+            data = json.loads(event.payload_json or "{}")
+        except (ValueError, TypeError):
+            continue
+        if isinstance(data, dict) and isinstance(data.get("starts_at"), str):
+            holds.append({"id": f"legacy-{event.id}", "title": data.get("title"), "starts_at": data["starts_at"],
+                          "ends_at": data.get("ends_at"), "status": "draft", "provider": "local"})
     return {
         "company_slug": slug,
         "interviews": interviews,
-        "holds": [],
+        "holds": holds,
         "microsoft_write_enabled": bool(settings.microsoft_calendar_write_enabled),
         "live": True,
     }
@@ -748,9 +762,9 @@ def recruiter_calendar_holds(
     company_slug: str | None = Query(None, max_length=80),
 ) -> dict:
     """Create a local interview hold draft for the company tenant."""
-    from datetime import datetime
+    from datetime import datetime, timezone
 
-    from app.services.platform_foundations import record_domain_event
+    from app.services.company_calendar_service import create_hold_draft
 
     slug = _resolved_company_slug(
         db,
@@ -759,33 +773,19 @@ def recruiter_calendar_holds(
         x_twin_recruiter_token=x_twin_recruiter_token,
         company_slug_query=company_slug,
     )
-    title = str(body.get("title") or "Interview hold")[:200]
-    starts_at = body.get("starts_at")
-    ends_at = body.get("ends_at")
-    if not starts_at or not ends_at:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, detail="starts_at_and_ends_at_required")
-    record_domain_event(
-        db,
-        event_name="recruiter.calendar_hold_draft",
-        aggregate_type="organization_tenant",
-        aggregate_id=slug,
-        payload={
-            "title": title,
-            "starts_at": starts_at,
-            "ends_at": ends_at,
-            "provider_write": False,
-            "microsoft_write_enabled": bool(settings.microsoft_calendar_write_enabled),
-        },
-    )
-    return {
-        "company_slug": slug,
-        "title": title,
-        "starts_at": starts_at,
-        "ends_at": ends_at,
-        "status": "draft",
-        "provider_write": False,
-        "created_at": datetime.utcnow().isoformat() + "Z",
-    }
+    title = str(body.get("title") or "Interview hold").strip()[:200]
+    try:
+        start = datetime.fromisoformat(str(body.get("starts_at", "")).replace("Z", "+00:00"))
+        end = datetime.fromisoformat(str(body.get("ends_at", "")).replace("Z", "+00:00"))
+        if start.tzinfo is None or end.tzinfo is None:
+            raise ValueError("timezone_required")
+        saved = create_hold_draft(db, company_slug=slug, title=title,
+                                  starts_at=start.astimezone(timezone.utc).replace(tzinfo=None),
+                                  ends_at=end.astimezone(timezone.utc).replace(tzinfo=None))
+    except (ValueError, TypeError) as exc:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    return {**saved, "company_slug": slug, "title": title, "starts_at": start.isoformat(),
+            "ends_at": end.isoformat(), "created_at": datetime.now(timezone.utc).isoformat()}
 
 
 @router.get("/analytics")
@@ -1484,7 +1484,7 @@ def recruiter_trust_review_queue_decide(
         x_twin_recruiter_token=x_twin_recruiter_token,
         company_slug_query=company_slug,
     )
-    actor = (x_twin_recruiter_token or token or "recruiter")[:120]
+    actor = f"recruiter:{slug}"
     try:
         return record_trust_review_decision(
             db,

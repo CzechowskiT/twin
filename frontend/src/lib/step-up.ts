@@ -25,6 +25,7 @@ export async function issueStepUpToken(
     "/api/v1/auth/step-up/issue",
     {
       method: "POST",
+      preserveSessionOnUnauthorized: true,
       body: JSON.stringify({ purpose, password }),
     },
     token,

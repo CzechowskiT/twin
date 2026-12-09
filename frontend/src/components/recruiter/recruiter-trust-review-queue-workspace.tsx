@@ -24,7 +24,7 @@ import {
   type TrustReviewDecision,
   type TrustReviewQueueItemLive,
 } from "@/lib/recruiter-trust-review-api";
-import { readRecruiterInboxSession } from "@/lib/recruiter-inbox";
+import { readWorkspaceAccess } from "@/lib/recruiter-inbox";
 import { requestIntakeRecruiterHref } from "@/lib/request-intake";
 import type { TranslationKey } from "@/lib/i18n";
 import { DemoJourneyPilotStatus } from "@/components/workspace/demo-journey-pilot-status";
@@ -83,7 +83,7 @@ export function RecruiterTrustReviewQueueWorkspace() {
 
   const openLiveItem = async (itemId: number) => {
     setSelectedItemId(itemId);
-    const session = readRecruiterInboxSession();
+    const session = readWorkspaceAccess();
     if (!session.token || !session.companySlug) return;
     const rows = await fetchRecruiterTrustReviewDecisions(session.token, session.companySlug, itemId);
     setDecisions(rows);
@@ -91,7 +91,7 @@ export function RecruiterTrustReviewQueueWorkspace() {
 
   const submitDecision = async (decision: string) => {
     if (!selectedItemId) return;
-    const session = readRecruiterInboxSession();
+    const session = readWorkspaceAccess();
     if (!session.token || !session.companySlug) return;
     setDecisionBusy(true);
     setDecisionMessage(null);

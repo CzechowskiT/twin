@@ -1,5 +1,5 @@
-import { CandidateCorrectionRequestWorkspace } from "@/components/candidate/candidate-correction-request-workspace";
+import { AccountPrivacyWorkspace } from "@/components/candidate/account-privacy-workspace";
 
 export default function ProfileCorrectionRequestAliasPage() {
-  return <CandidateCorrectionRequestWorkspace />;
+  return <AccountPrivacyWorkspace view="corrections" />;
 }

@@ -1,6 +1,10 @@
 /** French overlay: nav, common, home. */
 export const frOverlay: Record<string, unknown> = {
   nav: {
+    casesIllustrative: "Études de cas illustratives",
+    testimonials: "Témoignages",
+    testimonialsIllustrative: "Exemples de témoignages",
+    switchPersona: "Changer d’espace",
     login: "Connexion",
     register: "Créer un compte",
     profile: "Profil",
@@ -10,6 +14,41 @@ export const frOverlay: Record<string, unknown> = {
     ariaCompanyNav: "Navigation entreprise",
     ariaAccountNav: "Navigation du compte",
     ariaMobileNav: "Menu principal",
+  },
+  login: {
+    mfaLead: "Saisissez le code de votre application d’authentification.",
+    mfaCode: "Code d’authentification",
+    mfaSubmit: "Vérifier et continuer",
+  },
+  register: {
+    privacyPolicyReference: "Politique de confidentialité",
+    inviteOnly: "La phase pilote est accessible sur invitation. Utilisez l’adresse e-mail à laquelle vous avez reçu l’invitation ou ouvrez le lien qu’elle contient.",
+    inviteTokenInvalid: "Ce lien d’invitation est invalide ou a expiré. Demandez une nouvelle invitation.",
+  },
+  recruiterCalendar: {
+    startTime: "Heure de début",
+    endTime: "Heure de fin",
+    localHold: "Créneau réservé dans TWIN",
+    liveLead: "Consultez les entretiens de votre entreprise et réservez des créneaux dans TWIN. Les réservations sont enregistrées dans TWIN.",
+    loadCta: "Charger le calendrier",
+    loading: "Chargement…",
+    loadFailed: "Impossible de charger le calendrier.",
+    saveFailed: "Impossible de réserver le créneau.",
+    holdsTitle: "Réserver un créneau",
+    holdsLead: "TWIN conserve une trace de la réservation. Réserver ici ne crée pas d’événement dans le calendrier Microsoft.",
+    holdTitleLabel: "Intitulé du créneau",
+    createHoldCta: "Enregistrer la réservation provisoire",
+    listTitle: "Entretiens et réservations",
+    empty: "Aucun entretien ni créneau réservé pour le moment.",
+  },
+  recruiterPipeline: {
+    boundaryNote: "Consultez ici les étapes. Pour changer l’étape d’une candidature, ouvrez-la dans la boîte de réception. Cette vue n’importe pas de données du logiciel de recrutement et n’envoie pas de messages.",
+  },
+  persona: {
+    marketingLimitedLaunchFootnote: "Les libellés indiquent ce que vous pouvez essayer et ce qui est encore en développement. À ce stade, TWIN ne met pas à jour votre logiciel de recrutement, ne postule pas à votre place et ne synchronise pas votre calendrier Microsoft.",
+    integrationsRoadmapNote: "Consultez l’état des connexions aux logiciels de recrutement et aux calendriers, ainsi que des webhooks et d’OAuth.",
+    integrationsRoadmapLinkRecruiter: "Intégrations pour les recruteurs",
+    integrationsRoadmapLinkCompany: "Intégrations pour les entreprises",
   },
   common: {
     language: "Langue",

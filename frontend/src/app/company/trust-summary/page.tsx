@@ -1,5 +1,3 @@
-import { CompanyWave3ModuleClient } from "@/components/company/company-wave3-module-client";
+import { CompanySharedConsent } from "@/components/company/company-shared-consent";
 
-export default function CompanyTrustSummaryPage() {
-  return <CompanyWave3ModuleClient moduleId="trust-summary" />;
-}
+export default function CompanyTrustSummaryPage() { return <CompanySharedConsent />; }

@@ -1,5 +1,6 @@
 "use client";
 
+import { workspaceSystemCopy } from "@/lib/workspace-system-copy";
 import type { ReactNode } from "react";
 
 import { useTranslation } from "@/components/language-provider";
@@ -42,7 +43,7 @@ export function OfferReadinessStatusBadge({ status, source }: Props): ReactNode 
 }
 
 export function OfferReadinessPanel({ record }: { record: OfferReadinessRecord }): ReactNode {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
 
   return (
     <Card variant="soft" className="border-[var(--twin-border)]/80 p-5 sm:p-6" data-testid="offer-readiness-panel">
@@ -52,7 +53,7 @@ export function OfferReadinessPanel({ record }: { record: OfferReadinessRecord }
             {t("candidateOfferReadiness.summaryTitle")}
           </h2>
           <p className="text-sm text-[var(--twin-muted-strong)]">{t("candidateOfferReadiness.summaryLead")}</p>
-          <p className="text-sm font-medium">{record.headline}</p>
+          <p className="text-sm font-medium">{workspaceSystemCopy(locale, record.headline)}</p>
           <p className="text-xs text-[var(--twin-muted)]">
             {record.role_title} · {record.company_label}
           </p>

@@ -7,7 +7,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { useMarketingPersona } from "@/components/persona-provider";
 import { getToken } from "@/lib/auth";
 import { lockAuthRedirectDestination, loginPathWithNext } from "@/lib/login-redirect";
-import { WORKSPACE_PATH } from "@/lib/persona-auth";
+import { sessionPersonaLockedByPath } from "@/lib/persona-access";
+import { LOGIN_PATH, WORKSPACE_PATH } from "@/lib/persona-auth";
 import { getSessionPersona } from "@/lib/session-persona";
 
 /** /workspace requires a session; the picker redirects to the locked session lane. */
@@ -18,7 +19,8 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
   const authDestinationRef = useRef<string | null>(null);
   const loginWithNext = useMemo(() => {
     const destination = lockAuthRedirectDestination(authDestinationRef, pathname, "/login", null);
-    return loginPathWithNext("/login", destination);
+    const role = sessionPersonaLockedByPath(destination);
+    return loginPathWithNext(role ? LOGIN_PATH[role] : "/login", destination);
   }, [pathname]);
 
   useEffect(() => {

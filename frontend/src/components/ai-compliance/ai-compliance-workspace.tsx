@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslation } from "@/components/language-provider";
+import { workspaceSystemCopy } from "@/lib/workspace-system-copy";
 import { useCallback, useEffect, useState } from "react";
 import { getToken } from "@/lib/auth";
 
@@ -38,6 +40,7 @@ async function apiPost(path: string, token: string, body: unknown) {
 }
 
 export function AiComplianceWorkspace({ persona, title, subtitle }: Props) {
+  const { locale } = useTranslation();
   const [token, setToken] = useState("");
   const [status, setStatus] = useState<Record<string, unknown> | null>(null);
   const [claims, setClaims] = useState<ClaimRow[]>([]);
@@ -64,7 +67,7 @@ export function AiComplianceWorkspace({ persona, title, subtitle }: Props) {
     setMessage(null);
     const res = await apiPost(`${API}/claims`, token, {
       subject_type: "candidate",
-      subject_id: `ui-${persona}`,
+      subject_id: `ui-${workspaceSystemCopy(locale, persona)}`,
       claim_type: "skill",
       claim_key: skill.toLowerCase(),
       claim_value: skill,
@@ -78,15 +81,15 @@ export function AiComplianceWorkspace({ persona, title, subtitle }: Props) {
 
   return (
     <main style={{ maxWidth: 920, margin: "2rem auto", padding: "0 1rem", fontFamily: "Georgia, serif" }}>
-      <p style={{ letterSpacing: "0.08em", textTransform: "uppercase", opacity: 0.7 }}>{persona}</p>
-      <h1 style={{ fontSize: "2rem", marginBottom: "0.35rem" }}>{title}</h1>
-      <p style={{ opacity: 0.8, marginBottom: "1.5rem" }}>{subtitle}</p>
+      <p style={{ letterSpacing: "0.08em", textTransform: "uppercase", opacity: 0.7 }}>{workspaceSystemCopy(locale, persona)}</p>
+      <h1 style={{ fontSize: "2rem", marginBottom: "0.35rem" }}>{workspaceSystemCopy(locale, title)}</h1>
+      <p style={{ opacity: 0.8, marginBottom: "1.5rem" }}>{workspaceSystemCopy(locale, subtitle)}</p>
       <p style={{ marginBottom: "1rem" }}>
-        Provenance is shown as claim status — never a single &quot;verified&quot; badge. AI_INFERRED stays visibly non-verified.
+        {workspaceSystemCopy(locale, "Provenance is shown as claim status.")} {locale !== "pl" && "AI-generated claims require independent confirmation."}
       </p>
       {status ? (
-        <section style={{ marginBottom: "1.5rem", padding: "1rem", background: "linear-gradient(135deg,#f7f3ea,#eef2f6)" }}>
-          <strong>Compliance readiness</strong>
+        <section style={{ marginBottom: "1.5rem", padding: "1rem", background: "var(--twin-surface-2)", color: "var(--foreground)" }}>
+          <strong>{workspaceSystemCopy(locale, "Compliance readiness")}</strong>
           <div>Live claim: {String(status.live_claim)}</div>
           <div>Wave 4: {String(status.wave4)} · Wave 6: {String(status.wave6)}</div>
           <div>Autonomous employment: {String(status.ai_autonomous_employment_decisions)}</div>
@@ -96,17 +99,17 @@ export function AiComplianceWorkspace({ persona, title, subtitle }: Props) {
       {(persona === "candidate" || persona === "recruiter") && (
         <section style={{ marginBottom: "1.5rem" }}>
           <label>
-            Declared skill claim{" "}
+            {workspaceSystemCopy(locale, "Declared skill claim")}{" "}
             <input value={skill} onChange={(e) => setSkill(e.target.value)} />
           </label>{" "}
           <button type="button" onClick={() => void createDeclared()}>
-            Create DECLARED claim
+            {workspaceSystemCopy(locale, "Create DECLARED claim")}
           </button>
         </section>
       )}
       {message ? <p>{message}</p> : null}
       <section>
-        <h2>Claims</h2>
+        <h2>{workspaceSystemCopy(locale, "Claims")}</h2>
         <ul>
           {claims.map((c) => (
             <li key={c.claim_id}>

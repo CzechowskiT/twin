@@ -1,6 +1,10 @@
 /** Simplified Chinese overlay: nav, common, home (BCP-47: zh-Hans in provider). */
 export const zhOverlay: Record<string, unknown> = {
   nav: {
+    casesIllustrative: "案例示例",
+    testimonials: "用户评价",
+    testimonialsIllustrative: "用户评价示例",
+    switchPersona: "切换工作区",
     login: "登录",
     register: "注册",
     profile: "个人资料",
@@ -10,6 +14,41 @@ export const zhOverlay: Record<string, unknown> = {
     ariaCompanyNav: "企业导航",
     ariaAccountNav: "账户导航",
     ariaMobileNav: "主导航",
+  },
+  login: {
+    mfaLead: "请输入身份验证应用中的验证码。",
+    mfaCode: "身份验证码",
+    mfaSubmit: "验证并继续",
+  },
+  register: {
+    privacyPolicyReference: "隐私政策",
+    inviteOnly: "试用阶段仅对受邀用户开放。请使用接收邀请的邮箱，或打开邀请链接。",
+    inviteTokenInvalid: "邀请链接无效或已过期。请申请新的邀请。",
+  },
+  recruiterCalendar: {
+    startTime: "开始时间",
+    endTime: "结束时间",
+    localHold: "已在 TWIN 中预留",
+    liveLead: "查看公司的面试安排，并在 TWIN 中预留时段。预留记录保存在 TWIN 中。",
+    loadCta: "加载日历",
+    loading: "正在加载…",
+    loadFailed: "无法加载日历。",
+    saveFailed: "无法预留该时段。",
+    holdsTitle: "预留时段",
+    holdsLead: "TWIN 会记录这次预留。此操作不会在 Microsoft 日历中创建日程。",
+    holdTitleLabel: "预留时段名称",
+    createHoldCta: "保存预留时段",
+    listTitle: "面试与预留时段",
+    empty: "暂无已安排的面试或预留时段。",
+  },
+  recruiterPipeline: {
+    boundaryNote: "你可以在此查看招聘阶段。如需更改阶段，请在收件箱中打开对应的申请。本页面不会从招聘系统导入记录或发送消息。",
+  },
+  persona: {
+    marketingLimitedLaunchFootnote: "功能标签会注明哪些功能可以试用、哪些仍在开发。现阶段，TWIN 不会更新你的招聘系统、代你投递申请或同步 Microsoft 日历。",
+    integrationsRoadmapNote: "查看招聘系统、日历、Webhook 和 OAuth 的集成进展。",
+    integrationsRoadmapLinkRecruiter: "招聘人员集成选项",
+    integrationsRoadmapLinkCompany: "企业集成选项",
   },
   common: {
     language: "语言",

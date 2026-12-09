@@ -24,7 +24,7 @@ import {
 } from "@/lib/company-hiring-dashboard";
 import {
   mergeCompanyOptions,
-  readRecruiterInboxSession,
+  readWorkspaceAccess,
   recruiterApiFetch,
   resolveCompanySlugFromRaw,
   companySlugToLabel,
@@ -56,7 +56,7 @@ export default function CompanyDashboardClient() {
   const [loading, setLoading] = useState(false);
 
   const companyOptions = useMemo(
-    () => mergeCompanyOptions(readRecruiterInboxSession().companySlug, companyRaw),
+    () => mergeCompanyOptions(readWorkspaceAccess().companySlug, companyRaw),
     [companyRaw],
   );
   const knownSlugs = useMemo(() => new Set(companyOptions.map((o) => o.slug)), [companyOptions]);
@@ -68,7 +68,7 @@ export default function CompanyDashboardClient() {
   const fmt = (n: number) => n.toLocaleString(loc);
 
   useEffect(() => {
-    const session = readRecruiterInboxSession();
+    const session = readWorkspaceAccess();
     queueMicrotask(() => {
       setToken(session.token);
       setCompanyRaw(session.companySlug);

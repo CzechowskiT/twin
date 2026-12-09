@@ -25,8 +25,7 @@ export function CandidateReadinessFlowBanner({ context }: { context: BannerConte
       <Link href={CANDIDATE_READINESS_HUB_HREF} className="twin-link font-medium">
         {t("candidateReadinessWorkingFlow.backToChecklist")}
       </Link>
-      <span aria-hidden> — </span>
-      {t(CONTEXT_KEYS[context])}
+      <span className="block">{t(CONTEXT_KEYS[context])}</span>
     </p>
   );
 }

@@ -15,7 +15,6 @@ import {
   INVESTOR_MODULE_NOT_LIVE_KEYS,
   INVESTOR_ROADMAP_MILESTONE_KEYS,
   LAUNCH_STANCE,
-  resolveExternalInvitesSent,
   type InvestorModuleKey,
   type PublicHealthSnapshot,
 } from "@/lib/investor-metrics-reality";
@@ -51,7 +50,7 @@ function HealthRow({ label, value, ok }: { label: string; value: string; ok?: bo
 }
 
 export function InvestorMetricsRealityDashboard() {
-  const { t, locale } = useTranslation();
+  const { t } = useTranslation();
   const [health, setHealth] = useState<PublicHealthSnapshot | null>(null);
   const [err, setErr] = useState<string | null>(null);
 
@@ -68,8 +67,8 @@ export function InvestorMetricsRealityDashboard() {
     return () => { cancelled = true; };
   }, []);
 
-  const loc = locale === "pl" ? "pl-PL" : "en-US";
-  const invites = resolveExternalInvitesSent(undefined);
+
+
   const nightlyPaused = health?.celery?.nightly_auto_apply_beat_enabled !== true;
 
   return (
@@ -100,7 +99,7 @@ export function InvestorMetricsRealityDashboard() {
           </Card>
           <Card className={`${INVESTOR_METRICS_VISUAL_MARKERS.externalInvites} flex flex-col p-5 sm:p-6`}>
             <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--twin-muted)]">{t("investorMetrics.externalInvitesTitle")}</p>
-            <p className="mt-3 text-3xl font-semibold tabular-nums text-[var(--foreground)]" data-invites-source={invites.source}>{invites.count.toLocaleString(loc)}</p>
+            <p className="mt-3 text-3xl font-semibold tabular-nums text-[var(--foreground)]" data-invites-source="unavailable">{t("investorMetrics.healthUnavailable")}</p>
             <p className="twin-muted mt-3 text-xs leading-relaxed">{t("investorMetrics.externalInvitesNote")}</p>
           </Card>
         </div>

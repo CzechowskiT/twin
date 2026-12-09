@@ -1,5 +1,9 @@
 "use client";
 
+import { WorkspaceStatusBadge } from "@/components/workspace/workspace-status-badge";
+
+import { fetchWorkspaceRoute } from "@/lib/recruiter-inbox";
+
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
@@ -35,7 +39,7 @@ import {
   mergeCompanyOptions,
   parseRecruiterInviteSearchParams,
   readRecruiterInboxDemoEnv,
-  readRecruiterInboxSession,
+  readWorkspaceAccess,
   recruiterInboxQuery,
   resolveCompanySlugFromRaw,
   writeRecruiterInboxSession,
@@ -196,7 +200,7 @@ export default function CompanyTalentPoolClient() {
   const searchParams = useSearchParams();
   const invite = useMemo(() => parseRecruiterInviteSearchParams(searchParams), [searchParams]);
   const demoEnv = readRecruiterInboxDemoEnv();
-  const session = readRecruiterInboxSession();
+  const session = readWorkspaceAccess();
 
   const [token, setToken] = useState(invite.token || session.token || demoEnv.token);
   const [companyRaw, setCompanyRaw] = useState(
@@ -231,7 +235,7 @@ export default function CompanyTalentPoolClient() {
     setErrorKey(null);
     try {
       const q = recruiterInboxQuery(token.trim(), slug);
-      const res = await fetchAbortable(`/api/company/talent-pool?${q}`, {
+      const res = await fetchWorkspaceRoute(fetchAbortable, token.trim(), `/api/company/talent-pool?${q}`, {
         headers: { "X-Locale": getClientApiLocale() ?? "en" },
         cache: "no-store",
       });
@@ -283,9 +287,7 @@ export default function CompanyTalentPoolClient() {
           </p>
         ) : null}
         <div className="flex flex-wrap gap-2 text-xs">
-          <span className="rounded-full border border-[var(--twin-border)] bg-[var(--twin-surface-soft)] px-2 py-0.5">
-            {t("companyTalentPool.chipPilot")}
-          </span>
+          <WorkspaceStatusBadge status={payload ? "live" : "needs_setup"} />
           <span className="rounded-full border border-[var(--twin-border)] bg-[var(--twin-surface-soft)] px-2 py-0.5">
             {t("companyTalentPool.chipInternalFirst")}
           </span>

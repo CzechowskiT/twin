@@ -525,7 +525,7 @@ def company_trust_summary(
     x_twin_recruiter_token: Annotated[str | None, Header(alias="X-Twin-Recruiter-Token")] = None,
     token: Annotated[str | None, Query()] = None,
     company_slug: str | None = Query(None, max_length=80),
-    subject_id: str = Query(..., min_length=1, max_length=64),
+    subject_id: str | None = Query(None, min_length=1, max_length=64),
 ) -> dict:
     slug = _resolved_company_slug(
         db,
@@ -535,7 +535,12 @@ def company_trust_summary(
         company_slug_query=company_slug,
     )
     try:
-        return wave3.candidate_trust_summary(db, company_slug=slug, subject_id=subject_id)
+        shared = wave3.shared_candidate_references(db, company_slug=slug, secret=settings.secret_key)
+        if subject_id is None:
+            return {"company_slug": slug, "subjects": shared}
+        summary = wave3.candidate_trust_summary(db, company_slug=slug, subject_id=subject_id)
+        summary["consent_visible"] = subject_id in shared
+        return summary
     except ValueError as exc:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
 

@@ -3,9 +3,9 @@ import type { CSSProperties } from "react";
 
 export const PARTNER_LOGO_CARD_CLASS = "partner-logo-card partner-logo";
 
-/** Subtle plate — legible on dark studio rails without heavy white button chrome. */
+/** Opaque plates keep the original ink visible in both application themes. */
 export const PARTNER_LOGO_PLATE_CLASS =
-  "border border-zinc-200/50 bg-white/95 dark:border-zinc-500/25 dark:bg-zinc-900/45";
+  "border border-slate-400/40";
 
 export const PARTNER_LOGO_ROW_GAP_CLASS = "gap-x-3 pe-3 sm:gap-x-5 sm:pe-5";
 

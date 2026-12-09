@@ -258,11 +258,11 @@ def test_ats_oauth_connect_stub_persists_state() -> None:
 
 
 def test_ats_setup_returns_providers() -> None:
-    from datetime import datetime, timezone
+    from datetime import datetime, timedelta, timezone
 
     from app.core.deps import get_current_user
     from app.core.security import hash_password
-    from app.database.models import Base, User
+    from app.database.models import Base, RecruiterAtsOAuthConnection, User
     from app.database.session import get_db
     from sqlalchemy import create_engine
     from sqlalchemy.orm import sessionmaker
@@ -307,6 +307,28 @@ def test_ats_setup_returns_providers() -> None:
         assert body["providers"][0]["provider"] == "greenhouse"
         assert "/api/v1/integrations/ats/greenhouse" in body["providers"][0]["webhook_url"]
         assert len(body["oauth_connections"]) == 2
+        connection = RecruiterAtsOAuthConnection(
+            user_id=user.id,
+            provider="greenhouse",
+            status="connected",
+            oauth_access_token_encrypted="synthetic-local-value",
+            oauth_token_expires_at=now - timedelta(minutes=5),
+        )
+        db.add(connection)
+        db.commit()
+        with patch("app.services.ats_oauth.oauth_available", return_value=True):
+            def greenhouse_status() -> str:
+                items = client.get("/api/v1/integrations/ats/setup").json()["oauth_connections"]
+                return next(item["status"] for item in items if item["provider"] == "greenhouse")
+
+            assert greenhouse_status() == "reconnect_required"
+            connection.oauth_token_expires_at = now + timedelta(hours=1)
+            db.commit()
+            assert greenhouse_status() == "connected"
+            connection.oauth_access_token_encrypted = None
+            db.commit()
+            assert greenhouse_status() == "reconnect_required"
+
     finally:
         app.dependency_overrides.pop(get_current_user, None)
         app.dependency_overrides.pop(get_db, None)

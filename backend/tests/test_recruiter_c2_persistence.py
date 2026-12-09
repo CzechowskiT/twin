@@ -377,3 +377,52 @@ def test_api_trust_review_queue(monkeypatch) -> None:
         app.dependency_overrides.clear()
         get_settings.cache_clear()
         db.close()
+
+
+def test_calendar_keeps_reservations_scoped_and_converts_offsets(monkeypatch) -> None:
+    from app.services.recruiter_company_auth import mint_recruiter_company_token
+
+    db = _sqlite_session()
+    app.dependency_overrides[get_db] = lambda: db
+    monkeypatch.setenv("RECRUITER_INBOX_TOKEN", "separate-test-global-key")
+    get_settings.cache_clear()
+    try:
+        _, company = _seed_company_applicant(db)
+        application = db.query(Application).one()
+        application.recruiter_scheduling_status = "manually_scheduled"
+        db.commit()
+        _, first = mint_recruiter_company_token(db, company_slug=company, label="first")
+        _, other = mint_recruiter_company_token(db, company_slug="another-company", label="second")
+        client = TestClient(app)
+        headers = {"X-Twin-Recruiter-Token": first}
+        hold = {"title": "Technical interview", "starts_at": "2027-01-15T10:00:00+01:00", "ends_at": "2027-01-15T10:30:00+01:00"}
+        assert client.post(f"/api/v1/recruiter/calendar/holds?company_slug={company}", json=hold, headers=headers).status_code == 201
+        view = client.get(f"/api/v1/recruiter/calendar/interviews?company_slug={company}", headers=headers).json()
+        assert view["holds"][0]["starts_at"] == "2027-01-15T09:00:00Z"
+        assert view["holds"][0]["title"] == hold["title"]
+        assert [item["id"] for item in view["interviews"]] == [application.id]
+        other_view = client.get("/api/v1/recruiter/calendar/interviews?company_slug=another-company", headers={"X-Twin-Recruiter-Token": other}).json()
+        assert other_view["interviews"] == []
+        assert other_view["holds"] == []
+        invalid = dict(hold, ends_at=hold["starts_at"])
+        assert client.post(f"/api/v1/recruiter/calendar/holds?company_slug={company}", json=invalid, headers=headers).status_code == 400
+    finally:
+        app.dependency_overrides.clear()
+        get_settings.cache_clear()
+        db.close()
+
+
+def test_company_visibility_requires_current_opt_in_and_application() -> None:
+    from app.services.company_wave3 import shared_candidate_references
+
+    db = _sqlite_session()
+    try:
+        candidate, company = _seed_company_applicant(db)
+        visible = shared_candidate_references(db, company_slug=company, secret="local-test-key")
+        assert len(visible) == 1 and candidate.name not in visible
+        assert shared_candidate_references(db, company_slug="another-company", secret="local-test-key") == []
+        candidate.talent_pool_opt_in = False
+        db.commit()
+        assert shared_candidate_references(db, company_slug=company, secret="local-test-key") == []
+    finally:
+        db.close()

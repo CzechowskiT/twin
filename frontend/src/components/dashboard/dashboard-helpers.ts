@@ -75,6 +75,8 @@ export type DashboardMatchItem = {
   source_label?: string | null;
   badges?: string[];
   match_reason?: string | null;
+  matched_listing_skills?: string[];
+  unconfirmed_listing_skills?: string[];
 };
 
 export type DashboardMatchList = { items: DashboardMatchItem[]; total: number };

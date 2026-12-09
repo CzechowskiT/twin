@@ -1,6 +1,10 @@
 /** Italian overlay: nav, common, home. */
 export const itOverlay: Record<string, unknown> = {
   nav: {
+    casesIllustrative: "Casi esemplificativi",
+    testimonials: "Testimonianze",
+    testimonialsIllustrative: "Esempi di testimonianze",
+    switchPersona: "Cambia area di lavoro",
     login: "Accedi",
     register: "Registrati",
     profile: "Profilo",
@@ -10,6 +14,41 @@ export const itOverlay: Record<string, unknown> = {
     ariaCompanyNav: "Navigazione aziendale",
     ariaAccountNav: "Navigazione account",
     ariaMobileNav: "Menu principale",
+  },
+  login: {
+    mfaLead: "Inserisci il codice dell’app di autenticazione.",
+    mfaCode: "Codice di autenticazione",
+    mfaSubmit: "Verifica e continua",
+  },
+  register: {
+    privacyPolicyReference: "Informativa sulla privacy",
+    inviteOnly: "Per partecipare alla fase pilota serve un invito. Usa l’indirizzo email a cui l’hai ricevuto oppure apri il link nell’invito.",
+    inviteTokenInvalid: "Il link di invito non è valido o è scaduto. Richiedi un nuovo invito.",
+  },
+  recruiterCalendar: {
+    startTime: "Ora di inizio",
+    endTime: "Ora di fine",
+    localHold: "Riservato in TWIN",
+    liveLead: "Consulta i colloqui della tua azienda e riserva una fascia oraria in TWIN. Le prenotazioni vengono salvate in TWIN.",
+    loadCta: "Carica il calendario",
+    loading: "Caricamento…",
+    loadFailed: "Impossibile caricare il calendario.",
+    saveFailed: "Non è stato possibile riservare la fascia oraria.",
+    holdsTitle: "Riserva una fascia oraria",
+    holdsLead: "TWIN registra la prenotazione. Riservare una fascia oraria qui non crea un evento nel calendario Microsoft.",
+    holdTitleLabel: "Titolo della prenotazione",
+    createHoldCta: "Salva la prenotazione provvisoria",
+    listTitle: "Colloqui e prenotazioni",
+    empty: "Non ci sono ancora colloqui o fasce orarie riservate.",
+  },
+  recruiterPipeline: {
+    boundaryNote: "Qui puoi consultare le fasi. Per cambiare la fase di una candidatura, aprila nella posta in arrivo. Questa vista non importa dati dal gestionale delle selezioni e non invia messaggi.",
+  },
+  persona: {
+    marketingLimitedLaunchFootnote: "Le etichette indicano cosa puoi provare e cosa è ancora in sviluppo. In questa fase TWIN non aggiorna il gestionale delle selezioni, non invia candidature per te e non sincronizza il calendario Microsoft.",
+    integrationsRoadmapNote: "Consulta lo stato dei collegamenti con i gestionali di selezione e i calendari, dei webhook e di OAuth.",
+    integrationsRoadmapLinkRecruiter: "Integrazioni per chi seleziona il personale",
+    integrationsRoadmapLinkCompany: "Integrazioni per le aziende",
   },
   common: {
     language: "Lingua",

@@ -7,6 +7,7 @@ import { DemoMatchGauge } from "@/components/marketing/demo-match-gauge";
 import { DemoSampleBadge } from "@/components/marketing/demo-sample-badge";
 import { useTranslation } from "@/components/language-provider";
 import type { TranslationKey } from "@/lib/i18n";
+import { workspaceSystemCopy } from "@/lib/workspace-system-copy";
 
 type DemoJobMatch = {
   title: string;
@@ -91,12 +92,9 @@ function DemoSnapshotShell({
   );
 }
 
-function DemoSnapshotSkeletonRows({ disabled }: { disabled?: boolean }) {
+function DemoSnapshotSkeletonRows() {
   return (
-    <ul
-      className={`mt-5 space-y-3 ${disabled ? "pointer-events-none opacity-60" : ""}`}
-      aria-hidden={disabled || undefined}
-    >
+    <ul className="mt-5 space-y-3" aria-hidden="true">
       {Array.from({ length: SKELETON_ROWS }, (_, i) => (
         <li
           key={i}
@@ -112,7 +110,7 @@ function DemoSnapshotSkeletonRows({ disabled }: { disabled?: boolean }) {
 }
 
 export function DemoLiveSnapshot({ fullDemoHref }: DemoLiveSnapshotProps = {}) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const [snapshot, setSnapshot] = useState<DemoSnapshot | null>(null);
   const [loadState, setLoadState] = useState<LoadState>("loading");
 
@@ -160,7 +158,6 @@ export function DemoLiveSnapshot({ fullDemoHref }: DemoLiveSnapshotProps = {}) {
             {t("demo.liveOfflineHint" as TranslationKey)}
           </span>
         </p>
-        <DemoSnapshotSkeletonRows disabled />
       </DemoSnapshotShell>
     );
   }
@@ -171,7 +168,7 @@ export function DemoLiveSnapshot({ fullDemoHref }: DemoLiveSnapshotProps = {}) {
     <DemoSnapshotShell signupHref={signup} fullDemoHref={fullDemoHref}>
       {snapshot.data_disclaimer ? (
         <p className="mt-2 text-xs leading-relaxed text-[var(--twin-muted)]" role="note">
-          {snapshot.data_disclaimer}
+          {workspaceSystemCopy(locale, snapshot.data_disclaimer)}
         </p>
       ) : null}
       <ul className="mt-5 space-y-3">

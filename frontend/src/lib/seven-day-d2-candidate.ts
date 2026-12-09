@@ -56,4 +56,4 @@ export { TRUST_CENTER_ROADMAP_OUTSIDE_HREF } from "@/lib/all-workspace-green-gat
 export const HIDE_CANDIDATE_BILLING_FROM_HUB = true;
 
 /** Candidate module nav collapsed by default — core links on dashboard home. */
-export const CANDIDATE_MODULE_NAV_COLLAPSED_DEFAULT = true;
+export const CANDIDATE_MODULE_NAV_COLLAPSED_DEFAULT = false;

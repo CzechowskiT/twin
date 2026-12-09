@@ -14,24 +14,26 @@ import type { SystemOfRecordRouteEntry } from "@/lib/system-of-record-routes";
 import { SystemOfRecordBoundaryBadge } from "./system-of-record-boundary-badge";
 import { WorkspaceStatusBadge } from "./workspace-status-badge";
 
-export function SystemOfRecordModuleCard({ route }: { route: SystemOfRecordRouteEntry }) {
+import type { ModuleReadiness } from "@/lib/workspace-module-readiness";
+
+export function SystemOfRecordModuleCard({ route, availability }: { route: SystemOfRecordRouteEntry; availability?: ModuleReadiness }) {
   const { t } = useTranslation();
   const href = route.href;
   const isExternal = href.startsWith("mailto:");
   const activationStatus = getWorkspaceModuleActivationStatus(route.id);
-  const badgeStatus = activationStatusToBadgeStatus(activationStatus);
+  const badgeStatus = availability === "checking" ? "preview" : availability ?? activationStatusToBadgeStatus(activationStatus);
 
   const cardBody = (
     <>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <h3 className="text-base font-semibold text-[var(--foreground)]">{t(route.titleKey)}</h3>
-        <WorkspaceStatusBadge status={badgeStatus} />
+        <WorkspaceStatusBadge status={badgeStatus} labelKey={availability === "checking" ? "hiringDesk.statusCheck" : availability === "not_live" ? "hiringDesk.statusError" : undefined} />
       </div>
       <p className="twin-muted mt-2 flex-1 text-sm leading-relaxed">{t(route.descriptionKey)}</p>
-      {route.hintKey ? (
+      {!availability && route.hintKey ? (
         <p className="twin-muted mt-2 text-xs leading-relaxed opacity-90">{t(route.hintKey)}</p>
       ) : null}
-      {route.boundaryTags.length > 0 ? (
+      {!availability && route.boundaryTags.length > 0 ? (
         <div className="mt-3 flex flex-wrap gap-1.5" data-sor-boundary-row>
           {route.boundaryTags.map((tag) => (
             <SystemOfRecordBoundaryBadge key={tag} tag={tag} />

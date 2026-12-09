@@ -15,7 +15,13 @@ import {
   EXECUTIVE_PRODUCT_PROOF_WORKSPACE_ROUTE,
   EXECUTIVE_PRODUCT_PROOF_FORBIDDEN_PATTERNS,
   LAUNCH_STANCE,
+  getExecutiveProductProofDeliveryHistory,
+  getExecutiveProductProofMaturityMatrix,
+  getExecutiveProductProofMilestones,
+  getExecutiveProductProofRisks,
+  getExecutiveProductProofSorStack,
 } from "../src/lib/executive-product-proof";
+import { workspaceSystemCopy } from "../src/lib/workspace-system-copy";
 import { SYSTEM_OF_RECORD_ROUTES } from "../src/lib/system-of-record-routes";
 import { en, LOCALES, dictionaries } from "../src/lib/i18n";
 
@@ -85,7 +91,7 @@ test("5 investor room demo map links to product proof", () => {
 test("6 system-of-record hub registers investor product proof with boundaries", () => {
   const entry = SYSTEM_OF_RECORD_ROUTES.find((r) => r.id === "investor_product_proof");
   assert.ok(entry);
-  assert.equal(entry?.href, "/investor/product-proof");
+  assert.equal(entry?.href, EXECUTIVE_PRODUCT_PROOF_WORKSPACE_ROUTE);
   assert.equal(entry?.status, "live");
   assert.equal(entry?.investorGroup, "investorProduct");
   assert.ok(entry?.hintKey);
@@ -120,14 +126,17 @@ test("9 i18n keys exist for all locales", () => {
   }
 });
 
-test("10 workspace route uses PersonaWorkspaceGate not layout edits", () => {
+test("10 investor workspace requires an investor account and opens the recorded checks", () => {
   const page = read("src/app/workspace/investor/product-proof/page.tsx");
-  assert.match(page, /PersonaWorkspaceGate/);
-  assert.match(page, /ExecutiveProductProofBoard/);
+  assert.match(page, /PersonaWorkspaceGate allowed=\{\["investor"\]\}/);
+  assert.match(page, /<ProductCheckResults\s*\/>/);
+  assert.match(read("src/components/investor/product-check-results.tsx"), /INVESTOR_CHECKS_PATH/);
 });
 
-test("11 public route does not require workspace gate", () => {
+test("11 historical report uses the investor layout and its own demonstration data", () => {
   const page = read("src/app/investor/product-proof/page.tsx");
+  const layout = read("src/app/investor/layout.tsx");
+  assert.match(layout, /PersonaWorkspaceGate allowed=\{\["investor"\]\}/);
   assert.doesNotMatch(page, /PersonaWorkspaceGate/);
   assert.match(page, /ExecutiveProductProofBoard/);
 });
@@ -178,5 +187,23 @@ test("18 investor room demo map label key resolves in all locales", () => {
     const label = dictionaries[locale].investorRoom.demoMapProductProof;
     assert.ok(label.length > 0, locale);
     assert.doesNotMatch(label, /launch ready/i, locale);
+  }
+});
+
+test("Polish report translates all built-in descriptions and workflow states", () => {
+  const labels = [
+    ...getExecutiveProductProofSorStack().flatMap(row => [row.layer, row.modules, row.boundary, row.status]),
+    ...getExecutiveProductProofMaturityMatrix().flatMap(row => [row.module, row.evidence, row.maturity]),
+    ...getExecutiveProductProofDeliveryHistory().flatMap(row => [row.title, row.lane]),
+    ...getExecutiveProductProofRisks().flatMap(row => [row.title, row.severity, row.mitigation]),
+    ...getExecutiveProductProofMilestones().flatMap(row => [row.title, row.status]),
+    "TBD",
+  ];
+  for (const label of labels) {
+    const source = label.replace("_", " ");
+    const pl = workspaceSystemCopy("pl", source);
+    assert.notEqual(pl, source, source);
+    assert.doesNotMatch(pl, /[—–]/);
+    assert.equal(workspaceSystemCopy("en", source), source);
   }
 });

@@ -1,5 +1,5 @@
-import { CompanyHiringTeamCockpitWorkspace } from "@/components/company/company-hiring-team-cockpit-workspace";
+import { HiringOperationsWorkspace } from "@/components/workspace/hiring-operations-workspace";
 
-export default function CompanyHiringCockpitPage() {
-  return <CompanyHiringTeamCockpitWorkspace />;
+export default function Page() {
+  return <HiringOperationsWorkspace view="team" />;
 }

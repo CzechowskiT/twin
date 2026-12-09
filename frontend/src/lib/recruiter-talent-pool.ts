@@ -130,5 +130,5 @@ export function talentPoolRowHasForbiddenPii(row: Record<string, unknown>): bool
 }
 
 export function talentPoolImportQuery(token: string, companySlug: string): string {
-  return new URLSearchParams({ token, company_slug: companySlug }).toString();
+  return new URLSearchParams({ company_slug: companySlug }).toString();
 }

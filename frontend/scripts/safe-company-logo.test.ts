@@ -20,7 +20,6 @@ import {
   MARQUEE_VERIFIED_SI_SLUGS,
   resolveMarqueeLogoSlugs,
   shouldUseInitialsOnlyLogo,
-  SI_CDN_UNAVAILABLE_SLUGS,
   slugVectorUrls,
   type Brand,
 } from "../src/lib/brand-logo-urls";
@@ -178,12 +177,7 @@ function testSmokeBrandsProduceUrlsWhenMapped() {
     if (expectUrl) {
       assert.ok(urls.length > 0, `smoke brand should have URLs: ${domain}`);
       assertAllowedLogoUrls(urls, domain);
-      if (!SI_CDN_UNAVAILABLE_SLUGS.has(slug)) {
-        assert.ok(
-          urls[0]?.startsWith("https://cdn.simpleicons.org/"),
-          `brand-colored SI CDN first: ${domain}`,
-        );
-      }
+      assert.equal(urls[0], localMarqueeLogoUrl(slug), domain);
       assertNoForcedBlackLogoUrls(urls, domain);
     } else {
       assert.equal(urls.length, 0, `no SI at 11.14.0: ${domain}`);
@@ -191,7 +185,7 @@ function testSmokeBrandsProduceUrlsWhenMapped() {
   }
 }
 
-function testFounderScreenshotBrandsPreferColoredSiFirst() {
+function testScreenshotBrandsUseLocalMarksFirst() {
   const founder: Array<{ domain: string; slug: string }> = [
     { domain: "bankofamerica.com", slug: "bankofamerica" },
     { domain: "goldmansachs.com", slug: "goldmansachs" },
@@ -208,9 +202,7 @@ function testFounderScreenshotBrandsPreferColoredSiFirst() {
   for (const { domain, slug } of founder) {
     const urls = brandLogoUrls({ slug, name: slug, domain });
     assert.ok(urls.length > 0, `founder brand must have logo URLs: ${domain}`);
-    if (!SI_CDN_UNAVAILABLE_SLUGS.has(slug)) {
-      assert.equal(urls[0], `https://cdn.simpleicons.org/${slug}`, `colored SI first: ${domain}`);
-    }
+    assert.equal(urls[0], localMarqueeLogoUrl(slug), domain);
     assertNoForcedBlackLogoUrls(urls, domain);
   }
 }
@@ -220,22 +212,22 @@ function testWalmartSkipsBrokenSiCdnAndHasFallbacks() {
   assert.ok(urls.length >= 2, "walmart needs jsDelivr + local fallback");
   assert.ok(!urls.includes("https://cdn.simpleicons.org/walmart"), "SI CDN 404 skipped");
   assert.ok(
-    urls[0]?.includes("cdn.jsdelivr.net/npm/simple-icons@11.14.0/icons/walmart"),
-    "jsDelivr first for walmart",
+    urls[0] === "/logos/marquee/walmart.svg",
+    "local mark first for walmart",
   );
-  assert.ok(urls.includes("/logos/marquee/walmart.svg"), "local colored SVG last hop");
+  assert.ok(urls.includes("/logos/marquee/walmart.svg"), "local colored SVG exists");
   assert.equal(companyInitials("Walmart"), "WA");
 }
 
 function testSlugVectorUrlsOrder() {
   assert.deepEqual(slugVectorUrls("target"), [
+    "/logos/marquee/target.svg",
     "https://cdn.simpleicons.org/target",
     "https://cdn.jsdelivr.net/npm/simple-icons@11.14.0/icons/target.svg",
-    "/logos/marquee/target.svg",
   ]);
   assert.deepEqual(slugVectorUrls("walmart"), [
-    "https://cdn.jsdelivr.net/npm/simple-icons@11.14.0/icons/walmart.svg",
     "/logos/marquee/walmart.svg",
+    "https://cdn.jsdelivr.net/npm/simple-icons@11.14.0/icons/walmart.svg",
   ]);
 }
 
@@ -342,20 +334,12 @@ function testBrandLogoUrlsSourceHasNoRasterHelpers() {
   assert.doesNotMatch(src, RASTER_FAVICON_RE);
 }
 
-function testSafeLogoRendersInitialsLayer() {
-  const safe = readFileSync(
-    join(root, "src/components/marketing/safe-company-logo.tsx"),
-    "utf8",
-  );
-  assert.match(safe, /companyInitials\(name\)/);
-  assert.match(safe, /INITIALS_CLASS/);
-  assert.match(safe, /showInitials \? "opacity-100" : "opacity-0/);
-  assert.match(safe, /showImg && src/);
-  assert.match(safe, /setErrorAtStep\(step\)/);
-  assert.match(safe, /errorAtStep === step/);
-  assert.match(safe, /key=\{src\}/);
-  assert.doesNotMatch(safe, /\bonLoad=/);
-  assert.doesNotMatch(safe, /setLoaded/);
+function testSafeLogoProvidesNameWhileLoading() {
+  const component = readFileSync(join(root, "src/components/marketing/safe-company-logo.tsx"), "utf8");
+  assert.match(component, /loadedSource === src/);
+  assert.match(component, /!ready &&/);
+  assert.match(component, /\{name\}/);
+  assert.match(component, /onLoad=\{\(\) => setLoadedSource\(src\)\}/);
 }
 
 function testLocalMarqueeLogoFilesExist() {
@@ -437,7 +421,7 @@ function main() {
   testBlocklistedDomainsInitialsOnly();
   testInitialsOnlyDomainsExcludedFromStableSlugs();
   testBrandLogoUrlsSourceHasNoRasterHelpers();
-  testSafeLogoRendersInitialsLayer();
+  testSafeLogoProvidesNameWhileLoading();
   testNoBannedLogoUrlPatterns();
   testAllMarqueeBrandsHaveNonEmptyInitials();
   testMarqueeUsesSafeLogoNotNextImage();
@@ -448,7 +432,7 @@ function main() {
   testMarqueeBrandLogoMapKeys();
   testVerifiedFixtureMatchesAllowlist();
   testSmokeBrandsProduceUrlsWhenMapped();
-  testFounderScreenshotBrandsPreferColoredSiFirst();
+  testScreenshotBrandsUseLocalMarksFirst();
   testWalmartSkipsBrokenSiCdnAndHasFallbacks();
   testSlugVectorUrlsOrder();
   testEveryMarqueeBrandHasLogoOrInitialsFallback();

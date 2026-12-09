@@ -30,8 +30,8 @@ function WaitlistFormInner({
   cap,
   compact = false,
 }: {
-  spotsRemaining: number;
-  signupsToday: number;
+  spotsRemaining: number | null;
+  signupsToday: number | null;
   cap: number;
   compact?: boolean;
 }) {
@@ -192,13 +192,13 @@ function WaitlistFormInner({
       <button type="submit" disabled={busy} className="wl-btn-primary wl-btn-pulse mt-6 w-full">
         {busy ? copy.formSubmitting : copy.formSubmit}
       </button>
-      <div className="mt-5 flex flex-wrap justify-between gap-2 text-xs text-cyan-400">
+      {spotsRemaining !== null && signupsToday !== null && <div className="mt-5 flex flex-wrap justify-between gap-2 text-xs text-cyan-400">
         <span className="flex items-center gap-2">
           <span className="wl-live-dot" aria-hidden />
           {formatWaitlist(copy.formSpotsLine, { remaining: spotsRemaining, cap })}
         </span>
         <span>{formatWaitlist(copy.formTodayLine, { today: signupsToday })}</span>
-      </div>
+      </div>}
       {!compact ? (
         <ul className="mt-4 space-y-1 border-t border-white/10 pt-4 text-center text-xs text-[var(--wl-text-muted)]">
           <li>{copy.formBullet1}</li>
@@ -211,8 +211,8 @@ function WaitlistFormInner({
 }
 
 export function WaitlistForm(props: {
-  spotsRemaining: number;
-  signupsToday: number;
+  spotsRemaining: number | null;
+  signupsToday: number | null;
   cap: number;
   compact?: boolean;
 }) {

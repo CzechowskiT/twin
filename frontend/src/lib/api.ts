@@ -185,6 +185,13 @@ function applyAuthHeaders(headers: Headers, path: string, token?: string | null)
   return resolvedToken || null;
 }
 
+export class ApiResponseError extends Error {
+  constructor(public readonly status: number, message: string) {
+    super(message);
+    this.name = "ApiResponseError";
+  }
+}
+
 async function throwIfNotOk(
   res: Response,
   apiPath: string,
@@ -194,7 +201,7 @@ async function throwIfNotOk(
   if (res.ok) return;
   const errMsg = formatApiErrorMessageWithResponseId(await parseError(res), res);
   handleAuthFailure(res.status, errMsg, requestToken, apiPath, options);
-  throw new Error(errMsg);
+  throw new ApiResponseError(res.status, errMsg);
 }
 
 export type ApiFetchOptions = RequestInit & {

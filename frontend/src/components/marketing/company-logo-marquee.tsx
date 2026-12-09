@@ -139,6 +139,7 @@ function BrandMark({
 
   return (
     <span
+      data-brand={brand.slug}
       role="img"
       tabIndex={tabIndex}
       aria-label={a11y}
@@ -213,7 +214,7 @@ export function CompanyLogoMarquee() {
       className={`company-logo-marquee ${PARTNER_LOGO_MARQUEE_BAND_CLASS}`}
       role="presentation"
     >
-      <div className="company-logo-marquee__viewport overflow-x-clip px-3 sm:px-5" aria-hidden>
+      <div className="company-logo-marquee__viewport overflow-x-clip px-3 sm:px-5">
         <div className="marketing-marquee-track flex w-max items-center py-0.5">
           {Array.from({ length: MARQUEE_SEGMENTS }, (_, segmentIndex) => (
             <LogoRow

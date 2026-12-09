@@ -1,5 +1,6 @@
 "use client";
 
+import { workspaceSystemCopy } from "@/lib/workspace-system-copy";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -36,7 +37,7 @@ type Aggregate = {
 };
 
 function ExecutionIntelligenceInner() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const params = useSearchParams();
   const view = params.get("view") || "home";
   const [agg, setAgg] = useState<Aggregate | null>(null);
@@ -193,7 +194,7 @@ function ExecutionIntelligenceInner() {
             <ul className="mt-3 space-y-2">
               {(agg?.health?.insight_cards || []).map((c) => (
                 <li key={c.id} className="text-sm">
-                  <strong>{c.title}</strong> — {c.body}
+                  <strong>{workspaceSystemCopy(locale, c.title)}</strong> <span>{workspaceSystemCopy(locale, c.body)}</span>
                 </li>
               ))}
             </ul>

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslation } from "@/components/language-provider";
+import { workspaceSystemCopy } from "@/lib/workspace-system-copy";
 import { useEffect, useState } from "react";
 
 import { Card } from "@/components/ui";
@@ -35,6 +37,7 @@ type DocumentsResponse = {
 };
 
 export function InvestorDataRoomLivePanel() {
+  const { locale } = useTranslation();
   const [nda, setNda] = useState<NdaStatus | null>(null);
   const [docs, setDocs] = useState<DocumentsResponse | null>(null);
   const [busy, setBusy] = useState(false);
@@ -82,16 +85,16 @@ export function InvestorDataRoomLivePanel() {
       className="border-[var(--twin-border)]/80 p-5 sm:p-6"
       data-testid="investor-data-room-live-panel"
     >
-      <h2 className="text-lg font-semibold">Live data room (metadata)</h2>
+      <h2 className="text-lg font-semibold">{workspaceSystemCopy(locale, "Live data room (metadata)")}</h2>
       <p className="twin-muted mt-2 max-w-3xl text-sm leading-relaxed">
-        Authenticated metadata path only. Secure download requires founder S3 keys — not claimed as LIVE.
+        {workspaceSystemCopy(locale, "Authenticated metadata path only. Secure download requires founder S3 keys — not claimed as LIVE.")}
       </p>
-      {error ? <p className="mt-3 text-sm text-red-600">{error}</p> : null}
+      {error ? <p className="mt-3 text-sm text-red-600">{workspaceSystemCopy(locale, error)}</p> : null}
       {nda ? (
         <div className="mt-4 space-y-2 text-sm">
           <p>
             NDA ({nda.nda_version_current}):{" "}
-            <span className="font-medium">{nda.accepted ? "Accepted" : "Required"}</span>
+            <span className="font-medium">{workspaceSystemCopy(locale, nda.accepted ? "Accepted" : "Required")}</span>
           </p>
           {!nda.accepted ? (
             <button
@@ -101,7 +104,7 @@ export function InvestorDataRoomLivePanel() {
               className="twin-btn-secondary twin-touch-target text-sm disabled:opacity-50"
               data-testid="investor-data-room-nda-accept"
             >
-              {busy ? "Recording…" : "Accept NDA (current version)"}
+              {workspaceSystemCopy(locale, busy ? "Recording…" : "Accept NDA (current version)")}
             </button>
           ) : null}
         </div>
@@ -109,7 +112,7 @@ export function InvestorDataRoomLivePanel() {
       {docs ? (
         <div className="mt-4 space-y-2">
           <p className="text-sm">
-            Documents: <span className="font-medium">{docs.count}</span>
+            {workspaceSystemCopy(locale, "Documents")}: <span className="font-medium">{docs.count}</span>
             {docs.secure_download_held ? (
               <span className="twin-muted ml-2 text-xs">({docs.blocker_when_no_s3})</span>
             ) : null}
@@ -126,7 +129,7 @@ export function InvestorDataRoomLivePanel() {
               ))}
             </ul>
           ) : (
-            <p className="twin-muted text-xs">No documents registered yet.</p>
+            <p className="twin-muted text-xs">{workspaceSystemCopy(locale, "No documents registered yet.")}</p>
           )}
         </div>
       ) : null}

@@ -1,5 +1,6 @@
 "use client";
 
+import { workspaceSystemCopy } from "@/lib/workspace-system-copy";
 import type { ReactNode } from "react";
 
 import { useTranslation } from "@/components/language-provider";
@@ -16,7 +17,7 @@ type Props = {
 };
 
 export function PlacementVerificationEvidencePanel({ placementId }: Props): ReactNode {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const bundle = resolvePlacementVerificationEvidence(placementId);
 
   return (
@@ -31,7 +32,7 @@ export function PlacementVerificationEvidencePanel({ placementId }: Props): Reac
       {bundle ? (
         <>
           <div data-testid={PLACEMENT_VERIFICATION_EVIDENCE_MARKERS.statusSummary}>
-            <p className="text-xs font-medium">{bundle.record.headline}</p>
+            <p className="text-xs font-medium">{workspaceSystemCopy(locale, bundle.record.headline)}</p>
             <p className="mt-1 font-mono text-[10px] text-[var(--twin-muted)]">{bundle.record.placement_id}</p>
           </div>
 

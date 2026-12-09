@@ -1,5 +1,5 @@
-import { CandidateDataPortabilityWorkspace } from "@/components/candidate/candidate-data-portability-workspace";
+import { AccountPrivacyWorkspace } from "@/components/candidate/account-privacy-workspace";
 
 export default function CandidateDataPortabilityProfileAliasPage() {
-  return <CandidateDataPortabilityWorkspace />;
+  return <AccountPrivacyWorkspace view="portability" />;
 }

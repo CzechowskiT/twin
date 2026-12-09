@@ -63,12 +63,19 @@ def _oauth_connections_for_user(db: Session, user_id: int) -> list[AtsOAuthConne
     out: list[AtsOAuthConnectionOut] = []
     for pid, label in _OAUTH_UI_PROVIDERS:
         row = rows.get(pid)
+        available = ats_oauth.oauth_available(pid)
+        state = row.status if row else "not_started"
+        if row and state == "connected":
+            expires = row.oauth_token_expires_at
+            expired = expires is not None and expires.replace(tzinfo=timezone.utc) <= datetime.now(timezone.utc)
+            if not available or not row.oauth_access_token_encrypted or expired:
+                state = "reconnect_required"
         out.append(
             AtsOAuthConnectionOut(
                 provider=pid,
                 display_name=label,
-                status=row.status if row else "not_started",
-                oauth_available=ats_oauth.oauth_available(pid),
+                status=state,
+                oauth_available=available,
                 oauth_state=row.oauth_state if row else None,
             )
         )

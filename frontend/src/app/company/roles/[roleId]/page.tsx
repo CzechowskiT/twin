@@ -1,5 +1,7 @@
 "use client";
 
+import { fetchWorkspaceRoute } from "@/lib/recruiter-inbox";
+
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -15,7 +17,7 @@ import { type CompanyRole, COMPANY_ROLES_ROUTE } from "@/lib/company-jobs-roles"
 import { isJobPipelineDemoId } from "@/lib/job-pipeline";
 import {
   mergeCompanyOptions,
-  readRecruiterInboxSession,
+  readWorkspaceAccess,
   recruiterInboxQuery,
   resolveCompanySlugFromRaw,
   writeRecruiterInboxSession,
@@ -29,7 +31,7 @@ export default function CompanyRoleDetailPage() {
     return <JobPipelineWorkspace jobId={roleIdRaw} surface="company" mode="overview" />;
   }
   const roleId = Number(roleIdRaw);
-  const session = readRecruiterInboxSession();
+  const session = readWorkspaceAccess();
   const [token, setToken] = useState(session.token);
   const [companyRaw, setCompanyRaw] = useState(session.companySlug);
   const [role, setRole] = useState<CompanyRole | null>(null);
@@ -37,7 +39,7 @@ export default function CompanyRoleDetailPage() {
   const [busy, setBusy] = useState(false);
 
   const companyOptions = useMemo(
-    () => mergeCompanyOptions(readRecruiterInboxSession().companySlug, companyRaw),
+    () => mergeCompanyOptions(readWorkspaceAccess().companySlug, companyRaw),
     [companyRaw],
   );
   const knownSlugs = useMemo(() => new Set(companyOptions.map((o) => o.slug)), [companyOptions]);
@@ -51,7 +53,7 @@ export default function CompanyRoleDetailPage() {
     const slug = companySlug;
     if (!tkn || !slug || !Number.isFinite(roleId)) return;
     const q = recruiterInboxQuery(tkn, slug);
-    const res = await fetch(`/api/company/roles/${roleId}?${q}`, { cache: "no-store" });
+    const res = await fetchWorkspaceRoute(fetch, tkn, `/api/company/roles/${roleId}?${q}`, { cache: "no-store" });
     if (res.status === 503) {
       setReadOnly(true);
       return;
@@ -77,7 +79,7 @@ export default function CompanyRoleDetailPage() {
     try {
       writeRecruiterInboxSession(tkn, slug);
       const q = recruiterInboxQuery(tkn, slug);
-      const res = await fetch(`/api/company/roles/${roleId}?${q}`, {
+      const res = await fetchWorkspaceRoute(fetch, tkn, `/api/company/roles/${roleId}?${q}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),

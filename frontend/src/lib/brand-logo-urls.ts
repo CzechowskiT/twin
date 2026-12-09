@@ -87,26 +87,6 @@ export function jsdelivrSiUrl(slug: string) {
   return `https://cdn.jsdelivr.net/npm/simple-icons@${SIMPLE_ICONS_JSdelivr}/icons/${slug}.svg`;
 }
 
-/** Self-hosted SI copies (colored exports only — not used until filled with brand hex). */
-export const MARQUEE_LOCAL_LOGO_SLUGS = new Set([
-  "adidas",
-  "amazon",
-  "americanexpress",
-  "apple",
-  "bankofamerica",
-  "chase",
-  "goldmansachs",
-  "google",
-  "mastercard",
-  "microsoft",
-  "nike",
-  "shell",
-  "starbucks",
-  "target",
-  "walmart",
-  "wellsfargo",
-]);
-
 export function localMarqueeLogoUrl(slug: string) {
   return `/logos/marquee/${slug.trim().toLowerCase()}.svg`;
 }
@@ -131,17 +111,14 @@ export const SI_CDN_UNAVAILABLE_SLUGS = new Set([
   "walmart",
 ]);
 
-/** Colored SI (when live), pinned jsDelivr, then self-hosted marquee SVG. */
+/** Load the packaged mark first so the rail also works when external image hosts are unavailable. */
 export function slugVectorUrls(slug: string): string[] {
   const s = slug.trim().toLowerCase();
-  const urls: string[] = [];
+  const urls: string[] = isMarqueeLocalLogoSlug(s) ? [localMarqueeLogoUrl(s)] : [];
   if (!SI_CDN_UNAVAILABLE_SLUGS.has(s)) {
     urls.push(siUrl(s));
   }
   urls.push(jsdelivrSiUrl(s));
-  if (isMarqueeLocalLogoSlug(s)) {
-    urls.push(localMarqueeLogoUrl(s));
-  }
   return urls;
 }
 
@@ -226,6 +203,9 @@ export const MARQUEE_STABLE_SI_SLUGS = new Set([
   "walmart",
   "wellsfargo",
 ]);
+
+/** All marks are self-hosted from the pinned Simple Icons 11.14.0 release. */
+export const MARQUEE_LOCAL_LOGO_SLUGS = MARQUEE_STABLE_SI_SLUGS;
 
 /** Fixture: slugs in `MARQUEE_BRAND_LOGO_MAP` values plus `MARQUEE_STABLE_SI_SLUGS` (tests). */
 export const MARQUEE_VERIFIED_SI_SLUGS = [

@@ -17,7 +17,7 @@ export type ExecutiveProofMaturityRow = {
 
 export type ExecutiveProofDeliveryEntry = {
   id: string;
-  pr: string;
+  pr: string | null;
   title: string;
   lane: string;
   shipped_at: string;
@@ -95,10 +95,10 @@ export const EXECUTIVE_PRODUCT_PROOF_MATURITY_MATRIX: ExecutiveProofMaturityRow[
 ];
 
 export const EXECUTIVE_PRODUCT_PROOF_DELIVERY_HISTORY: ExecutiveProofDeliveryEntry[] = [
-  { id: "d-1", pr: "#152–#165", title: "SOR module slices (pipeline, profile, trust, comms)", lane: "safe-lane", shipped_at: "2026-06-17" },
+  { id: "d-1", pr: "#152-#165", title: "SOR module slices (pipeline, profile, trust, comms)", lane: "safe-lane", shipped_at: "2026-06-17" },
   { id: "d-2", pr: "#169", title: "System-of-record navigation hub", lane: "safe-lane", shipped_at: "2026-06-17" },
   { id: "d-3", pr: "#170", title: "Unified decision memory / audit trail", lane: "safe-lane", shipped_at: "2026-06-17" },
-  { id: "d-4", pr: "—", title: "Phase 3B controlled multitab", lane: "blocked", shipped_at: "2026-06-17" },
+  { id: "d-4", pr: null, title: "Phase 3B controlled multitab", lane: "blocked", shipped_at: "2026-06-17" },
 ];
 
 export const EXECUTIVE_PRODUCT_PROOF_RISKS: ExecutiveProofRisk[] = [

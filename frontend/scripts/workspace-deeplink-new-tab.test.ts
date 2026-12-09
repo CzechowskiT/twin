@@ -6,6 +6,8 @@ import test from "node:test";
 
 import { PERSONA_MODULE_ROUTES } from "../src/lib/persona-module-routes";
 import { CANDIDATE_WORKSPACE_MODULES } from "../src/lib/candidate-workspace-modules";
+import { CANDIDATE_CANONICAL_ROUTES } from "../src/lib/candidate-canonical-routes";
+import { getSystemOfRecordRoutesForPersona } from "../src/lib/system-of-record-routes";
 import { RECRUITER_WORKSPACE_MODULES } from "../src/lib/recruiter-workspace-modules";
 import { loginPathWithNext, lockAuthRedirectDestination } from "../src/lib/login-redirect";
 import { resolveEffectiveSessionPersona } from "../src/lib/persona-access";
@@ -79,11 +81,20 @@ test("7 login zone form honors next query param", () => {
   );
 });
 
-test("8 candidate module nav renders link grid", () => {
+test("8 candidate navigation exposes links to the candidate's own workspaces", () => {
   const nav = read("src/components/dashboard/candidate-module-nav.tsx");
-  assert.match(nav, /WorkspaceModuleGrid/);
-  assert.match(nav, /CANDIDATE_WORKSPACE_MODULES/);
-  assert.doesNotMatch(nav, /router\.push/);
+  const hub = read("src/components/workspace/system-of-record-navigation-hub.tsx");
+  const card = read("src/components/workspace/system-of-record-module-card.tsx");
+  assert.match(nav, /<SystemOfRecordNavigationHub\s+persona="candidate"/);
+  assert.match(hub, /getSystemOfRecordRoutesForPersona\(persona\)/);
+  assert.match(hub, /<SystemOfRecordModuleCard\s+route=\{route\}/);
+  assert.match(card, /const href = route\.href;/);
+  assert.match(card, /<Link\s+href=\{href\}/);
+  assert.doesNotMatch(card, /router\.push/);
+  const links = new Map(getSystemOfRecordRoutesForPersona("candidate").map(route => [route.id, route.href]));
+  assert.equal(links.get("candidate_matches"), CANDIDATE_CANONICAL_ROUTES.matches);
+  assert.equal(links.get("candidate_trust"), CANDIDATE_CANONICAL_ROUTES.trust);
+  assert.equal(links.get("candidate_export_preview"), CANDIDATE_CANONICAL_ROUTES.trustExportPreview);
 });
 
 test("9 LightweightRouteShell never blocks hidden tabs", () => {

@@ -1,5 +1,7 @@
 "use client";
 
+import { fetchWorkspaceRoute } from "@/lib/recruiter-inbox";
+
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
@@ -16,7 +18,7 @@ import {
 } from "@/lib/company-jobs-roles";
 import {
   mergeCompanyOptions,
-  readRecruiterInboxSession,
+  readWorkspaceAccess,
   recruiterInboxQuery,
   resolveCompanySlugFromRaw,
   writeRecruiterInboxSession,
@@ -32,7 +34,7 @@ export default function CompanyRolesPage() {
   const [loading, setLoading] = useState(false);
 
   const companyOptions = useMemo(
-    () => mergeCompanyOptions(readRecruiterInboxSession().companySlug, companyRaw),
+    () => mergeCompanyOptions(readWorkspaceAccess().companySlug, companyRaw),
     [companyRaw],
   );
   const knownSlugs = useMemo(() => new Set(companyOptions.map((o) => o.slug)), [companyOptions]);
@@ -42,7 +44,7 @@ export default function CompanyRolesPage() {
   );
 
   useEffect(() => {
-    const session = readRecruiterInboxSession();
+    const session = readWorkspaceAccess();
     queueMicrotask(() => {
       setToken(session.token);
       setCompanyRaw(session.companySlug);
@@ -56,7 +58,7 @@ export default function CompanyRolesPage() {
     setLoading(true);
     try {
       const q = recruiterInboxQuery(tkn, slug);
-      const res = await fetch(`/api/company/roles?${q}`, { cache: "no-store" });
+      const res = await fetchWorkspaceRoute(fetch, tkn, `/api/company/roles?${q}`, { cache: "no-store" });
       if (res.status === 503) {
         setReadOnly(true);
         setRoles([]);

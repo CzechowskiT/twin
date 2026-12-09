@@ -1,5 +1,5 @@
-import { CandidateIdentityVerificationWorkspace } from "@/components/candidate/candidate-identity-verification-workspace";
+import { AccountPrivacyWorkspace } from "@/components/candidate/account-privacy-workspace";
 
 export default function ProfileIdentityVerificationAliasPage() {
-  return <CandidateIdentityVerificationWorkspace />;
+  return <AccountPrivacyWorkspace view="identity-verification" />;
 }

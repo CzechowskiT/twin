@@ -25,24 +25,10 @@ type RegisterSuccessResponse = {
 
 type SessionPhase = "boot" | "anon" | "gone";
 
-const ZONE_TITLE: Record<LoginZone, TranslationKey> = {
-  candidate: "login.zoneCandidateTitle",
-  recruiter: "login.zoneRecruiterTitle",
-  company: "login.zoneCompanyTitle",
-  investor: "login.zoneInvestorTitle",
-};
-
-const ZONE_LEAD: Record<LoginZone, TranslationKey> = {
-  candidate: "login.zoneCandidateLead",
-  recruiter: "login.zoneRecruiterLead",
-  company: "login.zoneCompanyLead",
-  investor: "login.zoneInvestorLead",
-};
-
 export function RegisterZoneForm({ zone }: { zone: LoginZone }) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const { setPersona } = useMarketingPersona();
   const [sessionPhase, setSessionPhase] = useState<SessionPhase>("boot");
   const [error, setError] = useState<string | null>(null);
@@ -235,8 +221,7 @@ export function RegisterZoneForm({ zone }: { zone: LoginZone }) {
           )[zone],
         )}
       </p>
-      <h1 className="mb-2 mt-1 text-2xl font-semibold">{t(ZONE_TITLE[zone])}</h1>
-      <p className="twin-muted mb-6 text-sm leading-relaxed">{t(ZONE_LEAD[zone])}</p>
+      <h1 className="mb-2 mt-1 text-2xl font-semibold">{t("register.title")}</h1>
       <form ref={formRef} onSubmit={onSubmit}>
         <Label>{t("register.email")}</Label>
         <Input name="email" type="email" required autoComplete="email" />
@@ -255,10 +240,10 @@ export function RegisterZoneForm({ zone }: { zone: LoginZone }) {
         <LegalRegionNotice />
         <div className="mb-4 rounded-lg border border-[var(--twin-border)] bg-[var(--twin-input-bg)]/60 p-3">
           <Button type="button" className="w-full sm:!w-auto" onClick={acceptAllRequiredConsents}>
-            {t("register.acceptAll")}
+            {locale === "pl" ? "Zaznacz wymagane zgody" : t("register.acceptAll")}
           </Button>
           <p className="mt-2 text-xs leading-relaxed text-[var(--twin-muted-strong)]">
-            {t("register.acceptAllHint")}
+            {locale === "pl" ? "Przycisk zaznacza cztery pola potrzebne do założenia konta. Zgodę na wiadomości marketingowe możesz wybrać osobno." : t("register.acceptAllHint")}
           </p>
         </div>
         <label className="mb-4 flex items-start gap-2 text-sm">
@@ -277,7 +262,7 @@ export function RegisterZoneForm({ zone }: { zone: LoginZone }) {
             {t("register.consentTermsBefore")}{" "}
             <Link href="/terms" className="twin-link underline" target="_blank" rel="noopener noreferrer">
               {t("register.termsOfService")}
-            </Link>{" "}
+            </Link>
             {t("register.consentTermsAfter")}
           </span>
         </label>
@@ -286,8 +271,8 @@ export function RegisterZoneForm({ zone }: { zone: LoginZone }) {
           <span>
             {t("register.consentJobDataBefore")}{" "}
             <Link href="/privacy" className="twin-link underline" target="_blank">
-              {t("register.privacyPolicy")}
-            </Link>{" "}
+              {t("register.privacyPolicyReference")}
+            </Link>
             {t("register.consentJobDataAfter")}
           </span>
         </label>
@@ -296,8 +281,8 @@ export function RegisterZoneForm({ zone }: { zone: LoginZone }) {
           <span>
             {t("register.consentAiBefore")}{" "}
             <Link href="/privacy" className="twin-link underline" target="_blank">
-              {t("register.privacyPolicy")}
-            </Link>{" "}
+              {t("register.privacyPolicyReference")}
+            </Link>
             {t("register.consentAiAfter")}
           </span>
         </label>

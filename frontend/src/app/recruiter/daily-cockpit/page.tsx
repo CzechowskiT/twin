@@ -1,5 +1,5 @@
-import { RecruiterDailyOperatingCockpitWorkspace } from "@/components/recruiter/recruiter-daily-operating-cockpit-workspace";
+import { HiringOperationsWorkspace } from "@/components/workspace/hiring-operations-workspace";
 
-export default function RecruiterDailyCockpitPage() {
-  return <RecruiterDailyOperatingCockpitWorkspace />;
+export default function Page() {
+  return <HiringOperationsWorkspace view="daily" />;
 }

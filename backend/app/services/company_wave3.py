@@ -985,13 +985,29 @@ def list_company_audit_log(
     }
 
 
+def shared_candidate_references(db: Session, *, company_slug: str, secret: str) -> list[str]:
+    """Only disclose pseudonymous references for opted-in applicants of this employer."""
+    from app.api.talent_pool import candidate_public_id
+    from app.database.models import Application, Candidate, Job
+    from app.utils.slug import slugify_company
+
+    slug = _require_company_slug(company_slug)
+    employers = db.query(Job.company).distinct()
+    names = [name for (name,) in employers if name and slugify_company(name) == slug]
+    applicants = (db.query(Candidate.id).join(Application, Application.candidate_id == Candidate.id)
+                  .join(Job, Job.id == Application.job_id)
+                  .filter(Candidate.talent_pool_opt_in.is_(True), Job.company.in_(names))
+                  .distinct().order_by(Candidate.id))
+    return [candidate_public_id(secret, candidate_id) for (candidate_id,) in applicants]
+
+
 def candidate_trust_summary(
     db: Session,
     *,
     company_slug: str,
     subject_id: str,
 ) -> dict[str, Any]:
-    """Honest trust summary for synthetic subjects — demo fixtures rejected."""
+    """Return scoped scorecard counts without inferring candidate consent from a scorecard."""
     slug = _require_company_slug(company_slug)
     assert_not_demo_fixture(subject_id)
     scorecards = (
@@ -1006,7 +1022,7 @@ def candidate_trust_summary(
     return {
         "company_slug": slug,
         "subject_id": subject_id.strip()[:64],
-        "consent_visible": True,
+        "consent_visible": False,
         "pii_redacted": True,
         "demo_fixture": False,
         "scorecard_count": scorecards,

@@ -1,5 +1,7 @@
 "use client";
 
+import { fetchWorkspaceRoute } from "@/lib/recruiter-inbox";
+
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
@@ -13,7 +15,7 @@ import { Card, Shell } from "@/components/ui";
 import { GuidedEmptyState } from "@/components/ux/guided-empty-state";
 import {
   mergeCompanyOptions,
-  readRecruiterInboxSession,
+  readWorkspaceAccess,
   recruiterInboxQuery,
   resolveCompanySlugFromRaw,
   writeRecruiterInboxSession,
@@ -51,7 +53,7 @@ export default function RecruiterTalentPoolClient() {
   const [addMessage, setAddMessage] = useState<string | null>(null);
 
   const companyOptions = useMemo(
-    () => mergeCompanyOptions(companyRaw, readRecruiterInboxSession().companySlug),
+    () => mergeCompanyOptions(companyRaw, readWorkspaceAccess().companySlug),
     [companyRaw],
   );
   const knownSlugs = useMemo(() => new Set(companyOptions.map((o) => o.slug)), [companyOptions]);
@@ -61,7 +63,7 @@ export default function RecruiterTalentPoolClient() {
   );
 
   useEffect(() => {
-    const s = readRecruiterInboxSession();
+    const s = readWorkspaceAccess();
     queueMicrotask(() => {
       setToken(s.token);
       setCompanyRaw(s.companySlug);
@@ -78,7 +80,7 @@ export default function RecruiterTalentPoolClient() {
       const q = recruiterInboxQuery(tkn, slug);
       const params = new URLSearchParams(q);
       if (filter.trim()) params.set("search", filter.trim());
-      const res = await fetchAbortable(`/api/recruiter/talent-pool?${params.toString()}`);
+      const res = await fetchWorkspaceRoute(fetchAbortable, tkn, `/api/recruiter/talent-pool?${params.toString()}`);
       if (res.ok) setPayload((await res.json()) as TalentPoolPayload);
       else setPayload(null);
     } finally {
@@ -141,7 +143,7 @@ export default function RecruiterTalentPoolClient() {
         eyebrowKey="recruiterTalentPool.eyebrow"
         titleKey="recruiterTalentPool.title"
         leadKey="recruiterTalentPool.lead"
-        status="pilot"
+        status={payload ? "live" : "needs_setup"}
       />
       {TALENT_POOL_LIMITED_PILOT ? (
         <p className="twin-muted mb-4 text-sm leading-relaxed" data-seven-day-talent-pool-pilot-boundary>

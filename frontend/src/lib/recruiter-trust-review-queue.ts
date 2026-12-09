@@ -20,7 +20,7 @@ import {
   fetchRecruiterTrustReviewQueue,
   type TrustReviewQueueItemLive,
 } from "@/lib/recruiter-trust-review-api";
-import { readRecruiterInboxSession } from "@/lib/recruiter-inbox";
+import { readWorkspaceAccess } from "@/lib/recruiter-inbox";
 
 export type SafePersistenceSource = "live" | "demo";
 
@@ -92,7 +92,7 @@ export async function loadRecruiterTrustReviewQueue(): Promise<{
   liveItems: TrustReviewQueueItemLive[];
 }> {
   const demo = getRecruiterTrustReviewQueueDemo();
-  const session = readRecruiterInboxSession();
+  const session = readWorkspaceAccess();
   if (session.token && session.companySlug) {
     const live = await fetchRecruiterTrustReviewQueue(session.token, session.companySlug);
     if (live && live.items.length >= 0) {

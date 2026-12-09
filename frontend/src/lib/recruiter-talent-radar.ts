@@ -132,7 +132,6 @@ export function talentRadarQueryParams(
 ): URLSearchParams {
   const params = new URLSearchParams({
     company_slug: companySlug.trim(),
-    token: token.trim(),
   });
   if (filters.roleId.trim()) params.set("role_id", filters.roleId.trim());
   if (filters.segment !== "all_known") params.set("segment", filters.segment);

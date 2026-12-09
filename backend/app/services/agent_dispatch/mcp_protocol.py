@@ -12,9 +12,11 @@ import json
 from typing import Any
 
 from fastapi import HTTPException
+from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
 from app.config import Settings
+from app.services.chat_job_search import JobSearchFilters, search_board_listings
 from app.services.agent_dispatch.auth import AgentDispatchPrincipal, require_scope
 from app.services.agent_dispatch.constants import (
     AGENT_DISPATCH_SCOPE_ADMIN,
@@ -163,6 +165,15 @@ def tool_definitions() -> list[dict[str, Any]]:
             destructive=True,
         ),
         _tool(
+            "search_twin_job_listings",
+            "Find validated Polish board listings by words in the job title. Refine the same role with a location "
+            "or fully remote work. Return source links and observation dates; availability must be checked at the source. "
+            "Searches stored listings only, without using candidate profiles or starting an agent.",
+            JobSearchFilters.model_json_schema()["properties"],
+            ["role"],
+            read_only=True,
+        ),
+        _tool(
             "list_twin_agent_runs",
             "List recent dispatcher runs (newest first).",
             {
@@ -271,6 +282,14 @@ def call_tool(
             require_scope(principal, AGENT_DISPATCH_SCOPE_CANCEL)
             run = cancel_run(db, settings, principal, str(args.get("run_id") or ""))
             return _text_result(run_to_public_dict(run))
+
+        if name == "search_twin_job_listings":
+            require_scope(principal, AGENT_DISPATCH_SCOPE_READ)
+            try:
+                filters = JobSearchFilters.model_validate(args)
+            except ValidationError:
+                return _text_result({"error": "invalid_search_filters"}, is_error=True)
+            return _text_result(search_board_listings(db, filters))
 
         if name == "list_twin_agent_runs":
             require_scope(principal, AGENT_DISPATCH_SCOPE_READ)

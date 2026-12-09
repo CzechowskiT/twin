@@ -27,6 +27,8 @@ from app.services.job_match_feedback import (
 )
 from app.services.market_coverage import apply_active_feed_filter
 from app.services.match_reason import build_match_reason
+from app.matching.synonyms import SKILL_ALIASES
+from app.services.job_enrichment import json_list_field
 
 
 def _json_list_field(raw: str | None) -> list[Any]:
@@ -125,9 +127,15 @@ def find_top_matches(
     top = scored[:limit]
     results: list[dict[str, Any]] = []
 
+    def skill_key(skill: str) -> str:
+        normalized = skill.strip().casefold()
+        return SKILL_ALIASES.get(normalized, normalized)
+
+    profile_skills = {skill_key(s) for s in cand["skills"] if isinstance(s, str)}
     for score, job in top:
         jdict = job_to_dict(job)
         reason = build_match_reason(cand, jdict, score=score, locale=locale)
+        listed_skills = list(dict.fromkeys(json_list_field(job.tech_stack)))
         if persist:
             _upsert_match(db, candidate.id, job.id, score, match_reason=reason)
         results.append(
@@ -143,6 +151,8 @@ def find_top_matches(
                 "source_label": source_display_label(job.job_board),
                 "badges": job_display_badges(job, score, now=now),
                 "match_reason": reason,
+                "matched_listing_skills": [s for s in listed_skills if skill_key(s) in profile_skills],
+                "unconfirmed_listing_skills": [s for s in listed_skills if skill_key(s) not in profile_skills],
             }
         )
 

@@ -15,24 +15,50 @@ import type { DashboardMatchList } from "@/components/dashboard/dashboard-helper
 import { apiFetch } from "@/lib/api";
 import { getToken } from "@/lib/auth";
 import { CANDIDATE_CANONICAL_ROUTES } from "@/lib/candidate-canonical-routes";
-import { WorkspaceHandoffBanner, startWorkspaceHandoff } from "@/components/candidate/workspace-handoff-banner";
-import { useRouter } from "next/navigation";
+import { WorkspaceHandoffBanner } from "@/components/candidate/workspace-handoff-banner";
+import { readMatchFeedback } from "@/lib/match-feedback";
+import { useDashboardMatchFeedback } from "@/hooks/dashboard/use-dashboard-match-feedback";
 import { CANDIDATE_MATCHES_PAGE_MARKER } from "@/lib/candidate-offers-matches-demo-data";
 import { ACTIVATION_MATCHING_STATUS_ENABLED } from "@/lib/features";
-import { dashboardMatchesQuery } from "@/lib/matching-quality";
+import { dashboardMatchesQuery, type MatchFeedbackValue } from "@/lib/matching-quality";
+
+function searchable(value: string) {
+  return value.toLocaleLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ł/g, "l");
+}
+
+const noApplications = {};
 
 export function CandidateMatchesWorkspace() {
   const { t } = useTranslation();
-  const router = useRouter();
   const searchParams = useSearchParams();
   const activated = searchParams.get("activated") === "1";
   const [matches, setMatches] = useState<DashboardMatchList | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const requestId = useRef(0);
+  const requestId = useRef<symbol | null>(null);
+  const [query, setQuery] = useState("");
+  const [feedback, setFeedback] = useState<Record<number, MatchFeedbackValue>>({});
+  const [busyJob, setBusyJob] = useState<number | null>(null);
+  const [feedbackError, setFeedbackError] = useState<string | null>(null);
+  const { submitMatchFeedback } = useDashboardMatchFeedback({
+    t, matches, setMatches, applicationByJobId: noApplications, setError: setFeedbackError,
+    setMatchFeedbackByJobId: setFeedback, setMatchFeedbackBusyJobId: setBusyJob,
+  });
+  useEffect(() => {
+    const token = getToken();
+    if (!token) return;
+    let cancelled = false;
+    readMatchFeedback(token).then((saved) => {
+      if (!cancelled) setFeedback((current) => ({ ...saved, ...current }));
+    }).catch(() => {
+      if (!cancelled) setFeedbackError(t("candidateMatchesPage.feedbackLoadError"));
+    });
+    return () => { cancelled = true; };
+  }, [t]);
 
   const loadMatches = useCallback(async () => {
-    const id = ++requestId.current;
+    const id = Symbol();
+    requestId.current = id;
     const token = getToken();
     if (!token) {
       setLoading(false);
@@ -56,14 +82,21 @@ export function CandidateMatchesWorkspace() {
     queueMicrotask(() => {
       if (mounted) void loadMatches();
     });
-    return () => { mounted = false; };
+    return () => { mounted = false; requestId.current = null; };
   }, [loadMatches]);
 
   const onStatusChange = useCallback((status: ActivationStatus | null) => {
     if (status?.status === "completed") void loadMatches();
   }, [loadMatches]);
 
-  const liveItems = matches?.items ?? [];
+  const liveItems = (matches?.items ?? []).filter((item) => feedback[item.job_id] !== "not_relevant");
+  const terms = searchable(query).trim().split(/\s+/).filter(Boolean);
+  const visibleItems = liveItems.filter((item) => {
+    const haystack = searchable([item.title, item.company, item.location, item.source_label, item.job_board,
+      ...(item.matched_listing_skills ?? []), ...(item.unconfirmed_listing_skills ?? []),
+      item.badges?.includes("remote") ? "remote zdalna zdalnie" : ""].join(" "));
+    return terms.every((term) => haystack.includes(term));
+  });
   const pageTitle = t("candidateMatchesPage.pageTitle");
 
   return (
@@ -82,26 +115,6 @@ export function CandidateMatchesWorkspace() {
         </header>
 
         <CandidateWorkspaceSubnav ariaLabel={pageTitle} />
-        {liveItems[0] && "id" in (liveItems[0] as object) ? (
-          <button
-            type="button"
-            className="twin-link text-sm underline"
-            data-workspace-handoff-cta="opportunity_to_app_studio"
-            onClick={() => {
-              const id = String((liveItems[0] as { id?: number | string }).id || "");
-              if (!id) return;
-              void (async () => {
-                const url = await startWorkspaceHandoff({
-                  handoffId: "opportunity_to_app_studio",
-                  objectRef: id,
-                });
-                if (url) router.push(url);
-              })();
-            }}
-          >
-            {t("handoff.startHandoff")}
-          </button>
-        ) : null}
         <WorkspaceFlowSteps current="matches" className="mb-2" />
 
         <ActivationMatchingStatus
@@ -110,12 +123,24 @@ export function CandidateMatchesWorkspace() {
           onStatusChange={onStatusChange}
         />
 
+        {feedbackError ? <p role="alert" className="text-sm text-red-500">{feedbackError}</p> : null}
         {error ? <p className="text-sm text-red-500">{error}</p> : null}
         {loading ? <p className="twin-muted text-sm">{t("dashboard.matchesLoading")}</p> : null}
 
         {!loading && liveItems.length > 0 ? (
           <Card variant="soft" className="p-5 sm:p-6">
-            <JobList items={liveItems} showScore />
+            <label className="mb-1 block text-sm font-medium" htmlFor="match-search">{t("candidateMatchesPage.search")}</label>
+            <input id="match-search" type="search" className="twin-input mb-3 w-full" value={query}
+              placeholder={t("candidateMatchesPage.searchHint")} onChange={(event) => setQuery(event.target.value)} />
+            {visibleItems.length ? (
+              <JobList items={visibleItems} showScore showDraftLink matchFeedbackByJobId={feedback}
+                matchFeedbackBusyJobId={busyJob} onMatchFeedback={submitMatchFeedback} />
+            ) : (
+              <div role="status" className="text-sm">
+                {t("candidateMatchesPage.noResults")}{" "}
+                <button type="button" className="twin-link underline" onClick={() => setQuery("")}>{t("candidateMatchesPage.clear")}</button>
+              </div>
+            )}
             <p className="twin-muted mt-4 text-xs leading-relaxed">{t("candidateMatchesPage.decisionBoundary")}</p>
           </Card>
         ) : null}

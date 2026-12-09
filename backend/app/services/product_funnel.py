@@ -23,6 +23,7 @@ from app.database.models import (
     User,
     UserGoogleCalendar,
 )
+from app.services.candidate_activation_pilot import first_match_counts
 
 logger = logging.getLogger(__name__)
 
@@ -242,6 +243,9 @@ def build_funnel_snapshot(
     signups = unique_users.get("signup_completed", 0) or (users_q.scalar() or 0)
     onboarded = unique_users.get("onboarding_completed", 0)
     first_match = unique_users.get("first_match", 0)
+    onboarding_cohort, with_first_match = first_match_counts(
+        db, since=None, until=now, persona=persona or "candidate", excluded=excluded, cohort=cohort,
+    )
     first_app = unique_users.get("first_application", 0)
     calendar = unique_users.get("calendar_connected", 0)
     interviews = unique_users.get("interview_scheduled", 0)
@@ -297,7 +301,7 @@ def build_funnel_snapshot(
         "unique_users_all_time": unique_users,
         "conversion": {
             "signup_to_onboarding_pct": rate(onboarded, signups),
-            "onboarding_to_first_match_pct": rate(first_match, onboarded or signups),
+            "onboarding_to_first_match_pct": rate(with_first_match, onboarding_cohort),
             "first_match_to_first_application_pct": rate(first_app, first_match or onboarded),
             "onboarding_to_calendar_pct": rate(calendar, onboarded or signups),
             "onboarding_to_interview_pct": rate(interviews, onboarded or signups),

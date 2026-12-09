@@ -1,5 +1,6 @@
 "use client";
 
+import { workspaceSystemCopy } from "@/lib/workspace-system-copy";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -42,7 +43,7 @@ type Aggregate = {
 };
 
 function EvidenceInvestmentInner() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const params = useSearchParams();
   const view = params.get("view") || "home";
   const [agg, setAgg] = useState<Aggregate | null>(null);
@@ -123,7 +124,7 @@ function EvidenceInvestmentInner() {
                   onClick={() =>
                     void act("/api/v1/candidates/me/evidence-investment/questions", {
                       method: "POST",
-                      body: JSON.stringify({ title: "Strengthen portfolio evidence" }),
+                      body: JSON.stringify({ title: workspaceSystemCopy(locale, "Strengthen portfolio evidence") }),
                     })
                   }
                 >
@@ -268,7 +269,7 @@ function EvidenceInvestmentInner() {
               onClick={async () => {
                 const out = await act("/api/v1/candidates/me/evidence-investment/artifacts", {
                   method: "POST",
-                  body: JSON.stringify({ title: "Internal evidence draft" }),
+                  body: JSON.stringify({ title: workspaceSystemCopy(locale, "Internal evidence draft") }),
                 });
                 const id = (out as { id?: number } | null)?.id;
                 if (typeof id === "number") setLastDraftId(id);
@@ -377,7 +378,7 @@ function EvidenceInvestmentInner() {
             <ul className="mt-3 space-y-2">
               {(agg?.health?.insight_cards || []).map((c) => (
                 <li key={c.id} className="text-sm">
-                  <strong>{c.title}</strong> — {c.body}
+                  <strong>{workspaceSystemCopy(locale, c.title)}</strong> <span>{workspaceSystemCopy(locale, c.body)}</span>
                 </li>
               ))}
             </ul>

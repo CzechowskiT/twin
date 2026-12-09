@@ -1,6 +1,10 @@
 /** Japanese overlay: nav, common, home. */
 export const jaOverlay: Record<string, unknown> = {
   nav: {
+    casesIllustrative: "参考事例",
+    testimonials: "利用者の声",
+    testimonialsIllustrative: "利用者の声（例）",
+    switchPersona: "ワークスペースを切り替える",
     login: "ログイン",
     register: "登録",
     profile: "プロフィール",
@@ -10,6 +14,41 @@ export const jaOverlay: Record<string, unknown> = {
     ariaCompanyNav: "企業ナビゲーション",
     ariaAccountNav: "アカウントナビゲーション",
     ariaMobileNav: "メインメニュー",
+  },
+  login: {
+    mfaLead: "認証アプリに表示されたコードを入力してください。",
+    mfaCode: "認証コード",
+    mfaSubmit: "確認して続ける",
+  },
+  register: {
+    privacyPolicyReference: "プライバシーポリシー",
+    inviteOnly: "試験運用への参加には招待が必要です。招待メールを受け取ったアドレスを使うか、メール内のリンクを開いてください。",
+    inviteTokenInvalid: "招待リンクが無効か、有効期限が切れています。新しい招待を依頼してください。",
+  },
+  recruiterCalendar: {
+    startTime: "開始時刻",
+    endTime: "終了時刻",
+    localHold: "TWIN 内で仮予約済み",
+    liveLead: "自社の面接予定を確認し、TWIN 内で時間枠を仮予約できます。仮予約は TWIN に保存されます。",
+    loadCta: "カレンダーを読み込む",
+    loading: "読み込み中…",
+    loadFailed: "カレンダーを読み込めませんでした。",
+    saveFailed: "時間枠を仮予約できませんでした。",
+    holdsTitle: "時間枠の仮予約",
+    holdsLead: "仮予約は TWIN に記録されます。Microsoft のカレンダーに予定は追加されません。",
+    holdTitleLabel: "仮予約名",
+    createHoldCta: "仮予約を保存",
+    listTitle: "面接と仮予約",
+    empty: "面接や仮予約の予定はまだありません。",
+  },
+  recruiterPipeline: {
+    boundaryNote: "応募の選考段階を確認できます。段階を変更するには受信箱で応募を開いてください。この画面では採用管理システムからの取り込みやメッセージ送信は行いません。",
+  },
+  persona: {
+    marketingLimitedLaunchFootnote: "ラベルで、試せる機能と開発中の機能を確認できます。現段階では、TWIN は採用管理システムへの書き込み、応募の代行、Microsoft カレンダーとの同期を行いません。",
+    integrationsRoadmapNote: "採用管理システム、カレンダー、Webhook、OAuth の連携状況を確認できます。",
+    integrationsRoadmapLinkRecruiter: "採用担当者向けの連携",
+    integrationsRoadmapLinkCompany: "企業向けの連携",
   },
   common: {
     language: "言語",

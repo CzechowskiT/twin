@@ -1,5 +1,5 @@
-import { CandidateTrustAuditExportWorkspace } from "@/components/candidate/candidate-trust-audit-export-workspace";
+import { AccountPrivacyWorkspace } from "@/components/candidate/account-privacy-workspace";
 
 export default function CandidateTrustAuditExportPage() {
-  return <CandidateTrustAuditExportWorkspace />;
+  return <AccountPrivacyWorkspace view="audit-export" />;
 }

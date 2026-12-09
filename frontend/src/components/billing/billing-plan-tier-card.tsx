@@ -1,5 +1,6 @@
 "use client";
 
+import { workspaceSystemCopy } from "@/lib/workspace-system-copy";
 import { Button } from "@/components/ui";
 import type { Locale, TranslationKey } from "@/lib/i18n";
 import { formatAnnualPrepayFromMonthlyUsd, formatCandidateListPriceUsd } from "@/lib/pricing-locale";
@@ -80,7 +81,7 @@ export function BillingPlanTierCard({
         </p>
       ) : null}
 
-      <p className="twin-billing-plan-card__desc">{p.description}</p>
+      <p className="twin-billing-plan-card__desc">{workspaceSystemCopy(locale, p.description)}</p>
       <p className="twin-billing-plan-card__meta">
         {p.max_tracked_applications != null
           ? t("dashboard.billingTrackedCap").replace("{n}", String(p.max_tracked_applications))
