@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "@/components/language-provider";
 import { Card } from "@/components/ui";
 import type { OfferComparisonRow } from "@/lib/offer-readiness";
+import { workspaceSystemCopy } from "@/lib/workspace-system-copy";
 
 export const OFFER_COMPARISON_PREVIEW_MARKER = "offer-comparison-preview";
 
@@ -14,7 +15,7 @@ type Props = {
 };
 
 export function OfferComparisonPreview({ rows, testId }: Props): ReactNode {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
 
   return (
     <Card variant="soft" className="border-[var(--twin-border)]/80 p-5 sm:p-6" data-testid={testId ?? OFFER_COMPARISON_PREVIEW_MARKER}>
@@ -37,8 +38,8 @@ export function OfferComparisonPreview({ rows, testId }: Props): ReactNode {
             {rows.map((row) => (
               <tr key={row.id} className="border-b border-[var(--twin-border)]/40">
                 <td className="py-2 pr-2 font-medium">{t(row.label_key)}</td>
-                <td className="py-2 pr-2 text-[var(--twin-muted-strong)]">{row.current_value}</td>
-                <td className="py-2 pr-2 text-[var(--twin-muted-strong)]">{row.estimated_value}</td>
+                <td className="py-2 pr-2 text-[var(--twin-muted-strong)]">{workspaceSystemCopy(locale, row.current_value)}</td>
+                <td className="py-2 pr-2 text-[var(--twin-muted-strong)]">{workspaceSystemCopy(locale, row.estimated_value)}</td>
                 <td className="py-2 text-[var(--twin-muted)]">{t(row.note_key)}</td>
               </tr>
             ))}

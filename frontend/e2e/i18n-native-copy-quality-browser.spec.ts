@@ -15,6 +15,32 @@ import { withFreshContext } from "./helpers/browser-lifecycle";
 
 const RAW_PLACEHOLDER = /\{(company|role|candidate|count|done|total)\}/;
 
+test("saved Polish survives direct navigation and reload without overwriting the preference", async ({ page }) => {
+  await page.goto("/");
+  const language = page.getByRole("button", { name: /language:|język:/i });
+  await language.click();
+  await page.getByRole("menu").getByText("Polski", { exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "pl");
+
+  const observer = await page.context().newPage();
+  await observer.goto("/");
+  await expect(observer.locator("html")).toHaveAttribute("lang", "pl");
+  await observer.evaluate((key) => {
+    window.addEventListener("storage", (event) => {
+      if (event.key === key && event.newValue !== "pl") document.documentElement.dataset.localeChanged = "true";
+    });
+  }, LOCALE_STORAGE_KEY);
+
+  await page.goto("/first-1000");
+  const heading = page.getByRole("heading", { name: "Pierwsze 1000 miejsc na liście oczekujących" });
+  await expect(heading).toBeVisible();
+  await page.reload();
+  await expect(heading).toBeVisible();
+  expect(await page.evaluate(key => localStorage.getItem(key), LOCALE_STORAGE_KEY)).toBe("pl");
+  expect(await observer.locator("html").getAttribute("data-locale-changed")).toBeNull();
+  await observer.close();
+});
+
 type LocaleRouteCase = {
   locale: string;
   path: string;

@@ -54,18 +54,19 @@ export function LanguageProvider({ children, persist = true }: LanguageProviderP
   useEffect(() => {
     if (!persist) return;
     const resolved = resolveLocale();
+    safeStorage.setItem(LOCALE_STORAGE_KEY, resolved);
+    setClientApiLocale(resolved);
+    let active = true;
     queueMicrotask(() => {
-      setLocaleState((current) => (current === resolved ? current : resolved));
+      if (active) setLocaleState(resolved);
     });
+    return () => { active = false; };
   }, [persist]);
 
   useEffect(() => {
     document.documentElement.lang = LOCALE_HTML_LANG[locale];
     document.documentElement.dir = localeIsRtl(locale) ? "rtl" : "ltr";
-    if (!persist) return;
-    safeStorage.setItem(LOCALE_STORAGE_KEY, locale);
-    setClientApiLocale(locale);
-  }, [locale, persist]);
+  }, [locale]);
 
   const setLocale = useCallback(
     (next: Locale) => {
@@ -74,6 +75,7 @@ export function LanguageProvider({ children, persist = true }: LanguageProviderP
       document.documentElement.dir = localeIsRtl(next) ? "rtl" : "ltr";
       if (persist) {
         safeStorage.setItem(LOCALE_STORAGE_KEY, next);
+        setClientApiLocale(next);
       }
     },
     [persist],
