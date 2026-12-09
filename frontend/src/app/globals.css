@@ -2320,11 +2320,27 @@ html[data-workspace-route="true"] .landing-ambient__orb {
 }
 
 .partner-logo-card {
+  background-color: #f8fafc;
+  color: #172033;
   width: auto;
   min-height: 2.25rem;
   min-width: 56px;
   max-width: 96px;
   padding: 0.25rem 0.5rem;
+}
+
+/* Bright brand colors need a dark plate in either theme. */
+.partner-logo-card[data-brand="amazon"]:not([data-performance-safe-logo-card]),
+.partner-logo-card[data-brand="atandt"],
+.partner-logo-card[data-brand="caterpillar"],
+.partner-logo-card[data-brand="cisco"],
+.partner-logo-card[data-brand="goldmansachs"],
+.partner-logo-card[data-brand="mcdonalds"],
+.partner-logo-card[data-brand="nvidia"],
+.partner-logo-card[data-brand="salesforce"],
+.partner-logo-card[data-brand="shell"] {
+  background-color: #182232;
+  color: #f8fafc;
 }
 
 .partner-logo img {

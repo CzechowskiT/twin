@@ -43,43 +43,43 @@ export const CANDIDATE_REWARDS_MESSAGES_EN = {
 } as const;
 
 export const CANDIDATE_REWARDS_MESSAGES_PL = {
-  eyebrow: "Zarabiasz na efektach",
-  headline: "Zapłacimy Ci za wymarzoną pracę — gdy placement jest zweryfikowany",
+  eyebrow: "Program pilotażowy",
+  headline: "Nagrody za zatrudnienie i polecenia",
   lead:
-    "Bonusy za realne zatrudnienie, polecenia i rozmowy w kalendarzu — nie za masowe wysyłki CV. Firma płaci success fee za placement; po weryfikacji dostajesz ustalony udział.",
+    "Program przewiduje nagrody za potwierdzone zatrudnienie, skuteczne polecenie osoby lub umówioną rozmowę. Sprawdź warunki dla każdego rodzaju nagrody.",
   colTrigger: "Warunek",
   colReward: "Nagroda",
   colTiming: "Wypłata",
-  placementTitle: "Bonus za placement",
+  placementTitle: "Nagroda za zatrudnienie",
   placementTrigger:
-    "Zatrudnienie przez aplikację w TWIN i status placement verified (weryfikacja maszynowa — bez ping-ponga mailowego)",
+    "Podejmujesz pracę po zgłoszeniu przez TWIN, a zatrudnienie zostaje potwierdzone zgodnie z zasadami programu.",
   placementReward:
-    "{pct}% pierwszego miesięcznego wynagrodzenia brutto — firma płaci {feePct}% miesięcznej pensji; połowa tej opłaty wraca do Ciebie",
-  placementTiming: "Po placement verified + zasady w Regulaminie (zwykle do 30 dni roboczych)",
+    "{pct}% pierwszego miesięcznego wynagrodzenia brutto. To połowa opłaty pracodawcy, która wynosi {feePct}% miesięcznej pensji.",
+  placementTiming: "Po potwierdzeniu zatrudnienia, zwykle do 30 dni roboczych. Szczegóły określa Regulamin.",
   referralTitle: "Poleć znajomego",
   referralTrigger:
-    "Znajomy rejestruje się Twoim linkiem, potwierdza e-mail, uzupełnia profil i zgodę RODO; wypłata po pierwszej opłaconej subskrypcji",
+    "Polecona osoba rejestruje się przez Twój link, potwierdza adres e-mail, uzupełnia profil i wyraża wymaganą zgodę. Pierwszą nagrodę można otrzymać po opłaceniu subskrypcji.",
   referralReward:
-    "{firstPay} przy pierwszej płatności · {retained} po 3 opłaconych miesiącach · {hired} gdy dostanie pracę przez TWIN",
-  referralTiming: "W panelu poleceń; w demo wypłata ręczna (Regulamin)",
-  foundingTitle: "Founding 1 000",
-  foundingTrigger: "Dołączenie przed zapełnieniem limitu — zweryfikowane konto kandydata",
-  foundingReward: "Zablokowany cennik founding (w tym okno darmowego Premium wg warunków startu)",
-  foundingTiming: "Przy aktywacji konta — bez placementu",
+    "{firstPay} po pierwszej płatności, {retained} po trzech opłaconych miesiącach i {hired} po zatrudnieniu przez TWIN.",
+  referralTiming: "Status sprawdzisz w panelu poleceń. W pilotażu wypłaty są obsługiwane ręcznie.",
+  foundingTitle: "Pierwsze 1000 osób",
+  foundingTrigger: "Zweryfikowane konto kandydata i zapis przed wyczerpaniem limitu miejsc.",
+  foundingReward: "Ceny dla uczestników wczesnego dostępu i okres bezpłatnego korzystania z Premium zgodnie z warunkami programu.",
+  foundingTiming: "Przy aktywacji konta.",
   interviewTitle: "Rozmowa w kalendarzu",
   interviewTrigger:
-    "Potwierdzony slot rekrutera trafia do podłączonego kalendarza (dziś Google; wkrótce Outlook/ICS)",
+    "Rekruter potwierdza termin rozmowy, a spotkanie pojawia się w podłączonym kalendarzu.",
   interviewReward:
-    "{amount} za potwierdzony slot — max {max} na kwartał kalendarzowy (program demo)",
-  interviewTiming: "Po weryfikacji slotu · limity co kwartał",
+    "{amount} za potwierdzony termin, maksymalnie {max} na kwartał w pilotażu.",
+  interviewTiming: "Po potwierdzeniu terminu. Limit odnawia się co kwartał.",
   mechanicsNote:
-    "Zgodne z modelem inwestorskim: domyślnie opłata firmy 50% miesięcznej pensji → 25% netto dla Ciebie. Program LinkedIn może zwiększyć udział przy kwalifikujących się hire.",
+    "W podstawowym wariancie opłata pracodawcy wynosi połowę pierwszej miesięcznej pensji brutto. Druga połowa tej opłaty pozostaje w TWIN. Warunki programu LinkedIn mogą przewidywać wyższy udział kandydata.",
   disclaimer:
-    "Warunki programu demo — to nie gwarantowany dochód. Wypłaty po kontroli fraud, tożsamości i aktualnym Regulaminie. Niedostępne tam, gdzie zabronione.",
-  fraudLine: "Jedno konto na osobę; samopolecenia i sztuczne rejestracje unieważniają nagrody.",
+    "Program ma charakter pilotażowy. Wypłata zależy od spełnienia warunków Regulaminu oraz weryfikacji tożsamości i kwalifikacji do nagrody. Obowiązują ograniczenia terytorialne.",
+  fraudLine: "Każda osoba może mieć jedno konto. Nagrody nie przysługują za polecenie siebie ani za sztuczne rejestracje.",
   ctaReferrals: "Panel poleceń",
   ctaTerms: "Regulamin",
   ctaPrivacy: "Polityka prywatności",
-  ctaFounding: "Founding 1 000",
+  ctaFounding: "Pierwsze 1000 osób",
   ctaRegister: "Załóż darmowe konto",
 } as const;

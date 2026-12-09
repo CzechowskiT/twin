@@ -45,6 +45,7 @@ function BrandMark({
 
   return (
     <span
+      data-brand={brand.slug}
       role="img"
       tabIndex={tabIndex}
       aria-label={a11y}
@@ -119,7 +120,7 @@ export function PerformanceSafeMovingLogoMarquee() {
       className={`performance-safe-logo-marquee ${PARTNER_LOGO_MARQUEE_BAND_CLASS}`}
       role="presentation"
     >
-      <div className="performance-safe-logo-marquee__viewport overflow-x-clip px-3 sm:px-5" aria-hidden>
+      <div className="performance-safe-logo-marquee__viewport overflow-x-clip px-3 sm:px-5">
         <div
           className="performance-safe-marquee-track flex w-max items-center py-0.5"
           style={

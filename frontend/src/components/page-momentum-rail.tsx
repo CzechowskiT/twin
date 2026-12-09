@@ -166,6 +166,9 @@ export function PageMomentumRail({
     [pathname, variant, persona, hasSession],
   );
 
+  // Job-search tips are specific to candidates and do not belong on sign-in or hiring pages.
+  if (persona !== "candidate" || /^\/(login|register|investor|company|recruiter)(?:\/|$)/.test(pathname)) return null;
+
   const shell =
     variant === "marketing"
       ? "border-[var(--twin-border)]/70 bg-[var(--twin-surface-raised)]/35"

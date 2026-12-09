@@ -7,7 +7,6 @@ import { useEffect, useMemo, useState } from "react";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { FoundingOfferPreview } from "@/components/marketing/founding-offer-preview";
 import { InteractiveDemoCta } from "@/components/marketing/interactive-demo-cta";
-import { AnimatedCounter } from "@/components/waitlist/animated-counter";
 import {
   WaitlistControlSection,
   WaitlistCoverageSection,
@@ -83,10 +82,10 @@ export function WaitlistPageClient() {
     { label: copy.metricSpots, value: cap, live: true },
     { label: copy.metricSigned, value: total, live: true },
     { label: copy.metricRemaining, value: spotsRemaining, live: true },
-    { label: copy.metricJobs, value: stats?.validated_jobs ?? 0, live: Boolean(stats) },
+    { label: copy.metricJobs, value: stats?.validated_jobs ?? null, live: Boolean(stats) },
   ];
 
-  const positionPreview = `#${Math.min(total + 1, cap)}`;
+
 
   return (
     <motion.div className="wl-root" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
@@ -156,7 +155,7 @@ export function WaitlistPageClient() {
           <div className="grid gap-6 lg:grid-cols-2">
             <div className="wl-card">
               <p className="text-sm font-bold text-cyan-400">{copy.boostPositionTitle}</p>
-              <p className="mt-4 text-4xl font-bold tabular-nums">{positionPreview}</p>
+
               <p className="mt-4 text-xs text-[var(--wl-text-muted)]">{copy.boostRewards}</p>
             </div>
             <div className="wl-card">
@@ -172,7 +171,7 @@ export function WaitlistPageClient() {
             {metrics.map((m) => (
               <div key={m.label} className="wl-card text-center">
                 <p className="wl-metric-value">
-                  {m.live ? <AnimatedCounter value={m.value} /> : m.value.toLocaleString(numberLocale)}
+                  {m.value === null ? copy.statsOfflineHint : m.value.toLocaleString(numberLocale)}
                 </p>
                 <p className="mt-1 text-xs uppercase tracking-wide text-[var(--wl-text-muted)]">{m.label}</p>
               </div>
@@ -206,7 +205,7 @@ export function WaitlistPageClient() {
             <p className="mt-2 text-[var(--wl-text-secondary)]">{copy.finalLead}</p>
             <p className="mt-2 text-sm">{formatWaitlist(copy.finalJoin, { cap })}</p>
             <p className="mt-4 text-sm text-[var(--wl-text-muted)]">
-              {formatWaitlist(copy.finalSpotsLine, { spots: spotsRemaining, today: signupsToday })}
+              {spotsRemaining !== null && signupsToday !== null && formatWaitlist(copy.finalSpotsLine, { spots: spotsRemaining, today: signupsToday })}
             </p>
             <div className="mt-8">
               <WaitlistForm

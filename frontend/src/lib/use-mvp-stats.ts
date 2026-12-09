@@ -21,7 +21,10 @@ export function useMvpStats() {
         const res = await fetch("/api/v1/public/mvp-stats", { cache: "no-store" });
         if (!res.ok) return;
         const json = (await res.json()) as MvpStatsPublic;
-        if (!cancelled) setData(json);
+        if (json && !cancelled && [json.validated_jobs, json.registered_users, json.total_applications, json.job_boards_in_registry]
+          .every((count) => Number.isSafeInteger(count) && count >= 0)) {
+          setData(json);
+        }
       } catch {
         /* leave null */
       } finally {

@@ -7,15 +7,20 @@ import { useMvpStats } from "@/lib/use-mvp-stats";
 export function LandingHomeStats() {
   const { t, locale } = useTranslation();
   const { data: stats, loading } = useMvpStats();
-  const loc = locale === "pl" ? "pl-PL" : "en-US";
-  const fmt = (n: number) => n.toLocaleString(loc);
-  const dash = "—";
+  if (!stats) {
+    return (
+      <section className="py-4 text-center text-sm text-[var(--twin-muted)]" aria-label={t("home.statsAria")}>
+        <p role="status">{t("home.statsAria")} · {loading ? t("common.loading") : t("home.liveCounterUnavailable")}</p>
+      </section>
+    );
+  }
 
+  const format = new Intl.NumberFormat(locale);
   const items = [
-    { label: t("home.statJobs"), value: stats ? fmt(stats.validated_jobs) : loading ? "…" : dash },
-    { label: t("home.statUsers"), value: stats ? fmt(stats.registered_users) : loading ? "…" : dash },
-    { label: t("home.statApps"), value: stats ? fmt(stats.total_applications) : loading ? "…" : dash },
-    { label: t("home.statBoards"), value: stats ? fmt(stats.job_boards_in_registry) : loading ? "…" : dash },
+    { label: t("home.statJobs"), value: format.format(stats.validated_jobs) },
+    { label: t("home.statUsers"), value: format.format(stats.registered_users) },
+    { label: t("home.statApps"), value: format.format(stats.total_applications) },
+    { label: t("home.statBoards"), value: format.format(stats.job_boards_in_registry) },
   ];
 
   return (

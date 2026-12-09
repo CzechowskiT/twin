@@ -14,7 +14,7 @@ export function FoundingCounterStrip({ className = "" }: { className?: string })
   const numberLocale = locale === "pl" ? "pl-PL" : "en-US";
   const { spotsRemaining, cap, loading, error, statsLive } = useWaitlistStats();
 
-  const filled = Math.min(100, Math.round(((cap - spotsRemaining) / Math.max(cap, 1)) * 100));
+  const filled = spotsRemaining === null ? undefined : Math.min(100, Math.round(((cap - spotsRemaining) / Math.max(cap, 1)) * 100));
 
   return (
     <div
@@ -27,17 +27,17 @@ export function FoundingCounterStrip({ className = "" }: { className?: string })
         <p className="marketing-founding-counter__spots">
           {loading ? (
             <span className="text-[var(--twin-muted)]">{t("home.foundingCounterLoading")}</span>
-          ) : (
+          ) : spotsRemaining !== null ? (
             <>
               <AnimatedCounter value={spotsRemaining} locale={numberLocale} />
               <span className="marketing-founding-counter__of">
                 {interpolate(t("home.foundingCounterOf"), { cap })}
               </span>
             </>
-          )}
+          ) : null}
         </p>
       </div>
-      <div
+      {filled !== undefined && <div
         className="marketing-founding-counter__bar"
         role="progressbar"
         aria-valuenow={filled}
@@ -46,7 +46,7 @@ export function FoundingCounterStrip({ className = "" }: { className?: string })
         aria-label={t("home.foundingCounterAria")}
       >
         <div className="marketing-founding-counter__fill" style={{ width: `${filled}%` }} />
-      </div>
+      </div>}
       {error ? (
         <p className="marketing-founding-counter__hint marketing-founding-counter__hint--warn">{t("home.foundingCounterOffline")}</p>
       ) : statsLive ? (

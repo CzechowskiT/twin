@@ -360,19 +360,19 @@ export const SITE_MESSAGES_PL: { [K in keyof typeof SITE_MESSAGES_EN]: string } 
   marqueeBrandLinkSuffix: " — strona oficjalna",
 
   momentumAria: "Podpowiedzi i skróty",
-  momentumEyebrow: "Utrzymaj tempo",
-  momentumLead: "Małe nawyki wygrywają z jednorazowym heroicznym szukaniem pracy raz w tygodniu.",
+  momentumEyebrow: "Wskazówki dla kandydata",
+  momentumLead: "Wróć do zapisanych ofert i wybierz następny krok.",
   momentumTip1:
-    "Gdy zapiszesz ofertę lub wyślesz aplikację z dopasowań albo strumienia ofert, wpisy trafiają do jednej osi czasu. Traktuj to jak prywatny rejestr aplikacji do momentu rozmów.",
+    "W panelu aplikacji sprawdzisz zapisane oferty i zgłoszenia.",
   momentumTip2:
-    "Po edycji umiejętności lub docelowych stanowisk odśwież filtry, żeby strumień ofert złapał nowy sygnał.",
-  momentumTip3: "Statusy zgodne z rzeczywistością (wysłana, rozmowa, odrzucona) utrzymują wiarygodność tygodniowego tempa.",
+    "Po zmianie umiejętności lub preferowanego stanowiska sprawdź ustawienia filtrów.",
+  momentumTip3: "Po rozmowie z rekruterem zaktualizuj status zgłoszenia. Przy kolejnym logowaniu łatwo wrócisz do sprawy.",
   momentumTip4:
-    "Gdy strumień ofert jest zbyt szeroki, zacieśnij frazy w tytule; poluzuj, gdy zobaczysz realne nazwy ról.",
+    "Jeśli widzisz zbyt wiele ofert, doprecyzuj nazwę stanowiska w filtrach.",
   momentumTip5:
-    "Premium zdejmuje limity śledzonych aplikacji, gdy rozliczenia są włączone w Twoim środowisku. Wersja bezpłatna wystarczy do skupionego szukania.",
+    "Limity aplikacji i warunki dostępnego planu możesz sprawdzić w ustawieniach konta.",
   momentumTip6:
-    "Wymagające ogłoszenia otwieraj w nowej karcie; TWIN zapamięta decyzję, żebyś nie czytał tego samego opisu stanowiska po raz kolejny.",
+    "Zapisz interesujące ogłoszenie, aby wrócić do niego później.",
   momentumCtaWorkspace: "Otwórz przestrzeń roboczą",
   momentumCtaProfile: "Profil i CV",
   momentumCtaHome: "Strona główna",
