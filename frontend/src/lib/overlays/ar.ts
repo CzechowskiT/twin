@@ -1,6 +1,10 @@
 /** Arabic overlay: nav, common, home (RTL handled in language-provider). */
 export const arOverlay: Record<string, unknown> = {
   nav: {
+    casesIllustrative: "دراسات حالة توضيحية",
+    testimonials: "آراء المستخدمين",
+    testimonialsIllustrative: "أمثلة توضيحية على آراء المستخدمين",
+    switchPersona: "تبديل مساحة العمل",
     login: "تسجيل الدخول",
     register: "إنشاء حساب",
     profile: "الملف الشخصي",
@@ -10,6 +14,41 @@ export const arOverlay: Record<string, unknown> = {
     ariaCompanyNav: "تنقل الشركة",
     ariaAccountNav: "تنقل الحساب",
     ariaMobileNav: "القائمة الرئيسية",
+  },
+  login: {
+    mfaLead: "أدخل الرمز الظاهر في تطبيق المصادقة.",
+    mfaCode: "رمز المصادقة",
+    mfaSubmit: "تحقّق وتابع",
+  },
+  register: {
+    privacyPolicyReference: "سياسة الخصوصية",
+    inviteOnly: "المشاركة في المرحلة التجريبية متاحة بدعوة فقط. استخدم عنوان البريد الإلكتروني الذي تلقّيت الدعوة عليه، أو افتح الرابط الوارد فيها.",
+    inviteTokenInvalid: "رابط الدعوة غير صالح أو انتهت صلاحيته. اطلب دعوة جديدة.",
+  },
+  recruiterCalendar: {
+    startTime: "وقت البدء",
+    endTime: "وقت الانتهاء",
+    localHold: "موعد محجوز في TWIN",
+    liveLead: "اطّلع على مقابلات شركتك واحجز أوقاتًا لها داخل TWIN. تُحفظ الحجوزات في TWIN.",
+    loadCta: "تحميل التقويم",
+    loading: "جارٍ التحميل…",
+    loadFailed: "تعذّر تحميل التقويم.",
+    saveFailed: "تعذّر حجز هذا الموعد.",
+    holdsTitle: "حجز موعد",
+    holdsLead: "يحتفظ TWIN بسجل للحجز. الحجز هنا لا يضيف حدثًا إلى تقويم Microsoft.",
+    holdTitleLabel: "اسم الحجز",
+    createHoldCta: "حفظ الحجز المبدئي",
+    listTitle: "المقابلات والحجوزات",
+    empty: "لا توجد مقابلات مجدولة أو مواعيد محجوزة بعد.",
+  },
+  recruiterPipeline: {
+    boundaryNote: "اطّلع هنا على مراحل التوظيف. لتغيير مرحلة طلب ما، افتحه في صندوق الوارد. لا تستورد هذه الصفحة سجلات من نظام التوظيف ولا ترسل رسائل.",
+  },
+  persona: {
+    marketingLimitedLaunchFootnote: "توضّح التسميات ما يمكنك تجربته وما يزال قيد التطوير. في هذه المرحلة لا يحدّث TWIN نظام التوظيف ولا يتقدّم للوظائف نيابةً عنك ولا يزامن تقويم Microsoft.",
+    integrationsRoadmapNote: "اطّلع على حالة الربط بأنظمة التوظيف والتقاويم، والتكامل عبر Webhook وOAuth.",
+    integrationsRoadmapLinkRecruiter: "عمليات الربط لمسؤولي التوظيف",
+    integrationsRoadmapLinkCompany: "عمليات الربط للشركات",
   },
   common: {
     language: "اللغة",

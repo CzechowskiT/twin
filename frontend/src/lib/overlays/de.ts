@@ -1,6 +1,10 @@
 /** German overlay: nav, common, home. */
 export const deOverlay: Record<string, unknown> = {
   nav: {
+    casesIllustrative: "Fallbeispiele zur Veranschaulichung",
+    testimonials: "Erfahrungsberichte",
+    testimonialsIllustrative: "Beispiele für Erfahrungsberichte",
+    switchPersona: "Arbeitsbereich wechseln",
     login: "Anmelden",
     register: "Registrieren",
     profile: "Profil",
@@ -10,6 +14,41 @@ export const deOverlay: Record<string, unknown> = {
     ariaCompanyNav: "Unternehmensnavigation",
     ariaAccountNav: "Kontonavigation",
     ariaMobileNav: "Hauptmenü",
+  },
+  login: {
+    mfaLead: "Geben Sie den Code aus Ihrer Authentifizierungs-App ein.",
+    mfaCode: "Authentifizierungscode",
+    mfaSubmit: "Bestätigen und weiter",
+  },
+  register: {
+    privacyPolicyReference: "Datenschutzerklärung",
+    inviteOnly: "Für die Pilotphase benötigen Sie eine Einladung. Verwenden Sie die E-Mail-Adresse, an die die Einladung ging, oder öffnen Sie den Einladungslink.",
+    inviteTokenInvalid: "Dieser Einladungslink ist ungültig oder abgelaufen. Fordern Sie eine neue Einladung an.",
+  },
+  recruiterCalendar: {
+    startTime: "Beginn",
+    endTime: "Ende",
+    localHold: "In TWIN reserviert",
+    liveLead: "Sehen Sie die Vorstellungsgespräche Ihres Unternehmens und reservieren Sie Termine in TWIN. Die Reservierungen werden in TWIN gespeichert.",
+    loadCta: "Kalender laden",
+    loading: "Wird geladen…",
+    loadFailed: "Der Kalender konnte nicht geladen werden.",
+    saveFailed: "Der Termin konnte nicht reserviert werden.",
+    holdsTitle: "Termin vormerken",
+    holdsLead: "TWIN protokolliert die Reservierung. Dadurch wird kein Termin im Microsoft-Kalender angelegt.",
+    holdTitleLabel: "Titel der Reservierung",
+    createHoldCta: "Vorläufigen Termin speichern",
+    listTitle: "Gespräche und Reservierungen",
+    empty: "Es gibt noch keine Gespräche oder reservierten Termine.",
+  },
+  recruiterPipeline: {
+    boundaryNote: "Hier sehen Sie die Bewerbungsphasen. Um eine Phase zu ändern, öffnen Sie die Bewerbung im Posteingang. Diese Ansicht importiert keine Daten aus dem Bewerbermanagementsystem und versendet keine Nachrichten.",
+  },
+  persona: {
+    marketingLimitedLaunchFootnote: "Die Kennzeichnungen zeigen, welche Funktionen Sie testen können und welche noch in Entwicklung sind. In dieser Phase aktualisiert TWIN Ihr Bewerbermanagementsystem nicht, versendet keine Bewerbungen für Sie und synchronisiert Ihren Microsoft-Kalender nicht.",
+    integrationsRoadmapNote: "Hier finden Sie den Stand der Anbindungen an Bewerbermanagementsysteme und Kalender sowie Informationen zu Webhooks und OAuth.",
+    integrationsRoadmapLinkRecruiter: "Integrationen für Recruiter",
+    integrationsRoadmapLinkCompany: "Integrationen für Unternehmen",
   },
   common: {
     language: "Sprache",

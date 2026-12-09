@@ -1,6 +1,10 @@
 /** Spanish overlay: nav, common, home (other sections fall back to English clone). */
 export const esOverlay: Record<string, unknown> = {
   nav: {
+    casesIllustrative: "Casos de ejemplo",
+    testimonials: "Testimonios",
+    testimonialsIllustrative: "Testimonios de ejemplo",
+    switchPersona: "Cambiar de espacio",
     login: "Iniciar sesión",
     register: "Registrarse",
     profile: "Perfil",
@@ -10,6 +14,41 @@ export const esOverlay: Record<string, unknown> = {
     ariaCompanyNav: "Navegación de empresa",
     ariaAccountNav: "Navegación de cuenta",
     ariaMobileNav: "Menú principal",
+  },
+  login: {
+    mfaLead: "Introduce el código de tu aplicación de autenticación.",
+    mfaCode: "Código de autenticación",
+    mfaSubmit: "Verificar y continuar",
+  },
+  register: {
+    privacyPolicyReference: "Política de privacidad",
+    inviteOnly: "Esta prueba solo está disponible con invitación. Usa el correo al que recibiste la invitación o abre el enlace que te enviamos.",
+    inviteTokenInvalid: "El enlace de invitación no es válido o ha caducado. Solicita otra invitación.",
+  },
+  recruiterCalendar: {
+    startTime: "Hora de inicio",
+    endTime: "Hora de fin",
+    localHold: "Reservado en TWIN",
+    liveLead: "Consulta las entrevistas de tu empresa y reserva horarios en TWIN. Las reservas se guardan en TWIN.",
+    loadCta: "Cargar calendario",
+    loading: "Cargando…",
+    loadFailed: "No se ha podido cargar el calendario.",
+    saveFailed: "No se ha podido reservar el horario.",
+    holdsTitle: "Reservar un horario",
+    holdsLead: "TWIN guarda un registro de la reserva. Reservar aquí no añade una cita al calendario de Microsoft.",
+    holdTitleLabel: "Nombre de la reserva",
+    createHoldCta: "Guardar reserva provisional",
+    listTitle: "Entrevistas y reservas",
+    empty: "Todavía no hay entrevistas ni horarios reservados.",
+  },
+  recruiterPipeline: {
+    boundaryNote: "Consulta aquí las etapas. Para cambiar la etapa de una candidatura, ábrela en la bandeja de entrada. Esta vista no importa registros del sistema de selección ni envía mensajes.",
+  },
+  persona: {
+    marketingLimitedLaunchFootnote: "Las etiquetas indican qué puedes probar y qué sigue en desarrollo. En esta fase, TWIN no actualiza tu sistema de selección, no envía candidaturas por ti ni sincroniza tu calendario de Microsoft.",
+    integrationsRoadmapNote: "Consulta el estado de las conexiones con sistemas de selección y calendarios, así como de los webhooks y OAuth.",
+    integrationsRoadmapLinkRecruiter: "Integraciones para reclutadores",
+    integrationsRoadmapLinkCompany: "Integraciones para empresas",
   },
   common: {
     language: "Idioma",

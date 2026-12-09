@@ -22,9 +22,9 @@ const es: PersonaHubRecruiterOverlay = {
     pageEyebrow: "Cola de revisión de confianza",
     pageTitle: "Cola de revisión de confianza del reclutador",
     summaryLead:
-      "Eventos de confianza/control del candidato agregados que requieren revisión humana — solo lectura, sin aprobaciones.",
+      "Consulta las solicitudes de candidatos que requieren una decisión de tu equipo.",
     boundaryBody:
-      "Esta cola es agregación demo de solo lectura. Sin botones de aprobación, correo, contacto saliente ni escritura en ATS. Decisión humana requerida en todas las acciones de confianza del candidato.",
+      "Los ejemplos son de solo lectura. En una solicitud de tu empresa, el reclutador registra su decisión en TWIN. El registro no envía correos, no actualiza el sistema de selección ni inicia la eliminación o exportación de datos.",
     navLink: "Cola de revisión de confianza",
   },
   recruiterOperationalWorkQueue: {
@@ -63,9 +63,9 @@ const ja: PersonaHubRecruiterOverlay = {
     pageEyebrow: "信頼レビューキュー",
     pageTitle: "リクルーター信頼レビューキュー",
     summaryLead:
-      "人間のレビューが必要な候補者の信頼/制御イベントの集約 — 読み取り専用、承認なし。",
+      "担当チームの判断を待っている候補者からの依頼を確認できます。",
     boundaryBody:
-      "このキューは読み取り専用のデモ集約です。承認ボタン、メール、アウトリーチ、ATS書き戻しはありません。候補者の信頼アクションはすべて人間の判断が必要です。",
+      "サンプルの依頼は読み取り専用です。自社に届いた依頼は採用担当者が判断し、結果を TWIN に記録します。記録しただけでメールの送信、採用管理システムの更新、データの削除やエクスポートが行われることはありません。",
     navLink: "信頼レビューキュー",
   },
   recruiterOperationalWorkQueue: {
@@ -103,9 +103,9 @@ const it: PersonaHubRecruiterOverlay = {
     pageEyebrow: "Coda revisione fiducia",
     pageTitle: "Coda revisione fiducia recruiter",
     summaryLead:
-      "Eventi fiducia/controllo candidato aggregati che richiedono revisione manuale — solo lettura, senza approvazioni.",
+      "Consulta le richieste dei candidati in attesa di una decisione del tuo team.",
     boundaryBody:
-      "Questa coda è aggregazione demo solo lettura. Nessun pulsante di approvazione, email, contatto in uscita né scrittura nell'ATS. Decisione umana richiesta per tutte le azioni fiducia candidato.",
+      "Le richieste di esempio sono in sola lettura. Per quelle della propria azienda, il recruiter registra la decisione in TWIN. La registrazione non invia email, non aggiorna il gestionale e non avvia la cancellazione o l’esportazione dei dati.",
     navLink: "Coda revisione fiducia",
   },
   recruiterOperationalWorkQueue: {
@@ -143,9 +143,9 @@ const fr: PersonaHubRecruiterOverlay = {
     pageEyebrow: "File de revue confiance",
     pageTitle: "File de revue confiance recruteur",
     summaryLead:
-      "Événements confiance/contrôle candidat agrégés nécessitant une revue manuelle — lecture seule, sans approbations.",
+      "Consultez les demandes des candidats qui attendent une décision de votre équipe.",
     boundaryBody:
-      "Cette file est une agrégation démo en lecture seule. Pas de boutons d'approbation, email, contact sortant ni écriture dans l'ATS. Décision humaine requise pour toutes les actions confiance candidat.",
+      "Les demandes d’exemple sont en lecture seule. Pour les demandes de votre entreprise, le recruteur enregistre sa décision dans TWIN. Cet enregistrement n’envoie pas d’e-mail, ne met pas à jour le logiciel de recrutement et ne déclenche ni suppression ni exportation de données.",
     navLink: "File revue confiance",
   },
   recruiterOperationalWorkQueue: {
@@ -183,9 +183,9 @@ const de: PersonaHubRecruiterOverlay = {
     pageEyebrow: "Vertrauensprüfungs-Warteschlange",
     pageTitle: "Recruiter-Vertrauensprüfungs-Warteschlange",
     summaryLead:
-      "Aggregierte Kandidaten-Vertrauens-/Kontrollereignisse mit manueller Prüfung — Nur-Lese-Ansicht, keine Freigaben.",
+      "Sehen Sie, für welche Kandidatenanfragen die Entscheidung Ihres Teams aussteht.",
     boundaryBody:
-      "Diese Warteschlange ist eine reine Demo-Aggregation. Keine Freigabe-Buttons, E-Mail, ausgehender Kontakt oder ATS-Schreibvorgänge. Menschliche Entscheidung für alle Kandidaten-Vertrauensaktionen erforderlich.",
+      "Die Demo zeigt Beispielanfragen zur Ansicht. Bei einer Anfrage an Ihr Unternehmen hält der Recruiter die Entscheidung in TWIN fest. Dadurch werden weder E-Mails verschickt noch das Bewerbermanagementsystem aktualisiert oder Daten gelöscht oder exportiert.",
     navLink: "Vertrauensprüfung",
   },
   recruiterOperationalWorkQueue: {
@@ -222,9 +222,9 @@ const zh: PersonaHubRecruiterOverlay = {
   recruiterTrustReviewQueue: {
     pageEyebrow: "信任审核队列",
     pageTitle: "招聘人员信任审核队列",
-    summaryLead: "需要人工审核的候选人信任/控制事件汇总 — 只读，无审批。",
+    summaryLead: "查看等待团队处理的候选人请求。",
     boundaryBody:
-      "此队列为只读演示汇总。无审批按钮、邮件、外联或 ATS 写入。所有候选人信任操作均需人工决策。",
+      "示例请求是只读的。对于分配给公司的实际请求，招聘人员会在 TWIN 中记录处理决定。记录决定不会发送邮件、更新招聘系统，也不会删除或导出数据。",
     navLink: "信任审核队列",
   },
   recruiterOperationalWorkQueue: {
@@ -261,9 +261,9 @@ const ar: PersonaHubRecruiterOverlay = {
     pageEyebrow: "طابور مراجعة الثقة",
     pageTitle: "طابور مراجعة ثقة المُوظّف",
     summaryLead:
-      "أحداث ثقة/تحكم المرشح المجمّعة التي تتطلب مراجعة بشرية — عرض للقراءة فقط، بلا موافقات.",
+      "اطّلع على طلبات المرشحين التي تنتظر قرار فريقك.",
     boundaryBody:
-      "هذا الطابور تجميع تجريبي للقراءة فقط. بلا أزرار موافقة ولا بريد ولا تواصل صادر ولا كتابة في ATS. قرار بشري مطلوب لجميع إجراءات ثقة المرشح.",
+      "الطلبات التجريبية للقراءة فقط. يسجّل مسؤول التوظيف قراره في TWIN عند النظر في طلب يخص شركته. تسجيل القرار لا يرسل بريدًا، ولا يحدّث نظام التوظيف، ولا يحذف بيانات أو يصدّرها.",
     navLink: "طابور مراجعة الثقة",
   },
   recruiterOperationalWorkQueue: {
